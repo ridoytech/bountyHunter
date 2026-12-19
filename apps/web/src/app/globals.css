@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+:root {
+  /* Dark theme default (Bounty Hunter preference) */
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --surface-glass: rgba(28, 28, 30, 0.72);
+  --label: #f5f5f7;
+  --label-2: #aeaeb2;
+  --label-3: #8e8e93;
+  --separator: rgba(84, 84, 88, 0.55);
+  --accent: #0a84ff;
+  --accent-press: #409cff;
+  --accent-soft: rgba(10, 132, 255, 0.2);
+  --positive: #30d158;
+  --negative: #ff453a;
+  --caution: #ff9f0a;
+  --positive-soft: rgba(48, 209, 88, 0.14);
+  --negative-soft: rgba(255, 69, 58, 0.14);
+  --caution-soft: rgba(255, 159, 10, 0.16);
+  --shadow-card: none;
+}
+
+:root[data-theme="light"] {
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-2: #f2f2f7;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --label: #1d1d1f;
+  --label-2: #6e6e73;
+  --label-3: #8e8e93;
+  --separator: rgba(60, 60, 67, 0.16);
+  --accent: #0a84ff;
+  --accent-press: #0070e0;
+  --accent-soft: rgba(10, 132, 255, 0.12);
+  --positive: #248a3d;
+  --negative: #d70015;
+  --caution: #b25000;
+  --positive-soft: rgba(36, 138, 61, 0.12);
+  --negative-soft: rgba(215, 0, 21, 0.1);
+  --caution-soft: rgba(178, 80, 0, 0.12);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-label: var(--label);
+  --color-label-2: var(--label-2);
+  --color-label-3: var(--label-3);
+  --color-accent: var(--accent);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-caution: var(--caution);
+  --font-sans: var(--font-inter), var(--font-noto-bengali), -apple-system,
+    BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--label);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+[lang="bn"] {
+  letter-spacing: 0;
+  line-height: 1.55;
+}
+
+.glass {
+  background: var(--surface-glass);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-color: var(--separator);
+}
+
+@supports not (backdrop-filter: blur(20px)) {
+  .glass {
+    background: var(--surface);
+  }
+}
+
+.grouped {
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.grouped-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  min-height: 52px;
+}
+
+.grouped-row + .grouped-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 0;
+  height: 0.5px;
+  background: var(--separator);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 16px;
+  transition: transform 120ms ease, background 120ms ease, opacity 120ms ease;
+}
+
+.btn-primary:hover {
+  background: var(--accent-press);
+}
+
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 15px;
+  transition: transform 120ms ease, opacity 120ms ease;
+}
+
+.btn-secondary:active {
+  transform: scale(0.97);
+}
+
+.input-field {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--label);
+  font-size: 17px;
+  outline: none;
+  border: 1px solid transparent;
+  transition: border-color 150ms ease;
+}
+
+.input-field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(10, 132, 255, 0.45);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
