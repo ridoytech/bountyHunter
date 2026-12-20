@@ -14,6 +14,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  Sparkles,
   Wrench,
 } from "lucide-react";
 import Link from "next/link";
@@ -40,6 +41,7 @@ const sidebarNav = [
   { href: "/insights", labelBn: "Insights", labelEn: "Insights", icon: BarChart3 },
   { href: "/calendar", labelBn: "News Calendar", labelEn: "News Calendar", icon: Calendar },
   { href: "/market", labelBn: "ATR & Correlation", labelEn: "ATR & Correlation", icon: Activity },
+  { href: "/ai", labelBn: "AI Analysis", labelEn: "AI Analysis", icon: Sparkles },
   { href: "/notes", labelBn: "Notes & Library", labelEn: "Notes & Library", icon: FileText },
   { href: "/plan", labelBn: "Plan & Freeze", labelEn: "Plan & Freeze", icon: ShieldCheck },
   { href: "/go-live", labelBn: "Go-live Score", labelEn: "Go-live Score", icon: ShieldCheck },
@@ -55,6 +57,7 @@ function getPageTitle(pathname: string): string {
   if (pathname.startsWith("/insights")) return "Insights & Backtest";
   if (pathname.startsWith("/calendar")) return "Economic Calendar & Outlook";
   if (pathname.startsWith("/market")) return "ATR & Correlation Matrix";
+  if (pathname.startsWith("/ai")) return "AI Analysis (Groq)";
   if (pathname.startsWith("/notes")) return "Notes & Library";
   if (pathname.startsWith("/plan")) return "Strategy Plan & Freeze";
   if (pathname.startsWith("/go-live")) return "Go-live Readiness";

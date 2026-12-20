@@ -1,4 +1,4 @@
-import { Activity, Bell, Calendar, ChevronRight, FileText, LogIn, Map, Settings, ShieldCheck } from "lucide-react";
+import { Activity, Bell, Calendar, ChevronRight, FileText, LogIn, Map, Settings, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 export default function MorePage() {
@@ -29,6 +29,14 @@ export default function MorePage() {
           <div className="flex items-center gap-3">
             <Activity size={20} className="text-[var(--positive)]" />
             <span className="text-[16px]">ATR SL Helper &amp; Correlation Matrix</span>
+          </div>
+          <ChevronRight size={18} className="text-[var(--label-3)]" />
+        </Link>
+
+        <Link href="/ai" className="grouped-row hover:bg-[var(--surface-2)]/60">
+          <div className="flex items-center gap-3">
+            <Sparkles size={20} className="text-[var(--accent)]" />
+            <span className="text-[16px]">AI Analysis (Groq)</span>
           </div>
           <ChevronRight size={18} className="text-[var(--label-3)]" />
         </Link>
