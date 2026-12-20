@@ -217,24 +217,24 @@ export default function TodayPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               disabled={activeDayNo <= 1}
               onClick={() => setActiveDayNo((d) => Math.max(1, d - 1))}
               aria-label="Previous day"
-              className="btn-secondary h-10 w-10 px-0"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] transition hover:bg-white/10 disabled:opacity-35"
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft size={17} />
             </button>
             <button
               type="button"
               disabled={activeDayNo >= 140}
               onClick={() => setActiveDayNo((d) => Math.min(140, d + 1))}
               aria-label="Next day"
-              className="btn-secondary h-10 w-10 px-0"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)] transition hover:bg-white/10 disabled:opacity-35"
             >
-              <ArrowRight size={16} />
+              <ArrowRight size={17} />
             </button>
           </div>
         </div>

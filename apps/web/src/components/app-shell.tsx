@@ -2,11 +2,13 @@
 
 import {
   BarChart3,
+  Bell,
   BookOpen,
   Compass,
   FileText,
   Map,
   MoreHorizontal,
+  Plus,
   Search,
   Settings,
   ShieldCheck,
@@ -37,14 +39,46 @@ const sidebarNav = [
   { href: "/notes", labelBn: "Notes & Library", labelEn: "Notes & Library", icon: FileText },
   { href: "/plan", labelBn: "Plan & Freeze", labelEn: "Plan & Freeze", icon: ShieldCheck },
   { href: "/go-live", labelBn: "Go-live Score", labelEn: "Go-live Score", icon: ShieldCheck },
+  { href: "/notifications", labelBn: "Telegram Alerts", labelEn: "Telegram Alerts", icon: Bell },
   { href: "/settings", labelBn: "Settings", labelEn: "Settings", icon: Settings },
 ];
+
+function getPageTitle(pathname: string): string {
+  if (pathname === "/") return "Today · 140-Day Mastery Plan";
+  if (pathname.startsWith("/roadmap")) return "20-Week Roadmap";
+  if (pathname.startsWith("/journal")) return "Trading Journal";
+  if (pathname.startsWith("/tools")) return "Calculators & Tools";
+  if (pathname.startsWith("/insights")) return "Insights & Backtest";
+  if (pathname.startsWith("/notes")) return "Notes & Library";
+  if (pathname.startsWith("/plan")) return "Strategy Plan & Freeze";
+  if (pathname.startsWith("/go-live")) return "Go-live Readiness";
+  if (pathname.startsWith("/notifications")) return "Telegram Alerts";
+  if (pathname.startsWith("/settings")) return "Settings";
+  return "Bounty Hunter";
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { locale, setLocale } = useAppLocale();
   const t = getDictionary(locale);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [dhakaTime, setDhakaTime] = useState("");
+
+  useEffect(() => {
+    const updateClock = () => {
+      setDhakaTime(
+        new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Dhaka",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }).format(new Date()),
+      );
+    };
+    updateClock();
+    const id = setInterval(updateClock, 30_000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -62,9 +96,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen md:flex" lang={locale}>
-      {/* Desktop sidebar */}
-      <aside className="glass hidden md:flex md:w-64 md:flex-col md:border-r md:sticky md:top-0 md:h-screen md:px-4 md:py-5">
+    <div className="min-h-screen" lang={locale}>
+      {/* Desktop FIXED sidebar — never scrolls away */}
+      <aside className="glass hidden md:fixed md:inset-y-0 md:left-0 md:z-40 md:flex md:w-64 md:flex-col md:border-r md:px-4 md:py-5">
         <Link href="/" className="mb-6 flex items-center gap-3 px-2">
           <img
             src="/logo.jpg"
@@ -96,7 +130,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--label-3)]">
           Workspace
         </div>
-        <nav className="flex flex-1 flex-col gap-1" aria-label="Primary">
+        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto" aria-label="Primary">
           {sidebarNav.map(({ href, labelBn, labelEn, icon: Icon }) => {
             const active =
               href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -104,7 +138,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link
                 key={href}
                 href={href}
-                className={`flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition ${
+                className={`flex h-10 shrink-0 items-center gap-3 rounded-xl px-3 text-[14px] font-medium transition ${
                   active
                     ? "bg-[var(--accent-soft)] text-[var(--accent)]"
                     : "text-[var(--label-2)] hover:bg-[var(--surface-2)] hover:text-[var(--label)]"
@@ -129,8 +163,51 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      {/* Main content */}
-      <div className="flex min-h-screen flex-1 flex-col pb-24 md:pb-12">
+      {/* Main wrapper offset by fixed sidebar width on desktop */}
+      <div className="flex min-h-screen flex-1 flex-col pb-24 md:pb-12 md:pl-64">
+        {/* Desktop FIXED top bar */}
+        <header className="glass sticky top-0 z-30 hidden h-16 items-center justify-between border-b px-8 md:flex">
+          <div className="flex items-center gap-3">
+            <span className="text-[15px] font-semibold text-[var(--label)]">
+              {getPageTitle(pathname)}
+            </span>
+            {dhakaTime && (
+              <span className="rounded-full border border-[var(--separator)] bg-[var(--surface-2)] px-2.5 py-1 text-[12px] font-medium text-[var(--label-2)] tabular">
+                Dhaka · {dhakaTime}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              className="btn-secondary h-9 gap-2 px-3 text-[13px]"
+            >
+              <Search size={14} />
+              <span>⌘K</span>
+            </button>
+            <Link href="/journal?new=1" className="btn-primary h-9 px-3.5 text-[13px]">
+              <Plus size={15} />
+              <span>{locale === "bn" ? "নতুন ট্রেড" : "New trade"}</span>
+            </Link>
+            <Link
+              href="/notifications"
+              aria-label="Telegram Alerts"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]"
+            >
+              <Bell size={16} />
+            </Link>
+            <Link
+              href="/settings"
+              aria-label="Settings"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label-2)] hover:text-[var(--label)]"
+            >
+              <Settings size={16} />
+            </Link>
+          </div>
+        </header>
+
         {/* Mobile glass header */}
         <header className="glass sticky top-0 z-20 flex items-center justify-between border-b px-4 py-3 md:hidden">
           <Link href="/" className="flex items-center gap-2.5">
@@ -163,7 +240,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[760px] flex-1 px-4 pt-6 md:px-8 md:pt-9 lg:max-w-[1040px]">
+        <main className="mx-auto w-full max-w-[760px] flex-1 px-4 pt-6 md:px-8 md:pt-8 lg:max-w-[1060px]">
           {children}
           <footer className="mt-12 border-t border-[var(--separator)] pt-5 text-center text-[12px] text-[var(--label-3)]">
             <p>{t.disclaimer}</p>
