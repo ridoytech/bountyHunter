@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bell,
   BookOpen,
+  Calendar,
   Compass,
   FileText,
   Map,
@@ -36,6 +37,7 @@ const sidebarNav = [
   { href: "/journal", labelBn: "Journal", labelEn: "Journal", icon: BookOpen },
   { href: "/tools", labelBn: "Calculators & Tools", labelEn: "Calculators & Tools", icon: Wrench },
   { href: "/insights", labelBn: "Insights", labelEn: "Insights", icon: BarChart3 },
+  { href: "/calendar", labelBn: "News Calendar", labelEn: "News Calendar", icon: Calendar },
   { href: "/notes", labelBn: "Notes & Library", labelEn: "Notes & Library", icon: FileText },
   { href: "/plan", labelBn: "Plan & Freeze", labelEn: "Plan & Freeze", icon: ShieldCheck },
   { href: "/go-live", labelBn: "Go-live Score", labelEn: "Go-live Score", icon: ShieldCheck },
@@ -49,6 +51,7 @@ function getPageTitle(pathname: string): string {
   if (pathname.startsWith("/journal")) return "Trading Journal";
   if (pathname.startsWith("/tools")) return "Calculators & Tools";
   if (pathname.startsWith("/insights")) return "Insights & Backtest";
+  if (pathname.startsWith("/calendar")) return "Economic Calendar & Outlook";
   if (pathname.startsWith("/notes")) return "Notes & Library";
   if (pathname.startsWith("/plan")) return "Strategy Plan & Freeze";
   if (pathname.startsWith("/go-live")) return "Go-live Readiness";
@@ -163,10 +166,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      {/* Main wrapper offset by fixed sidebar width on desktop */}
-      <div className="flex min-h-screen flex-1 flex-col pb-24 md:pb-12 md:pl-64">
-        {/* Desktop FIXED top bar */}
-        <header className="glass sticky top-0 z-30 hidden h-16 items-center justify-between border-b px-8 md:flex">
+      {/* Main wrapper offset by fixed sidebar & fixed top bar on desktop */}
+      <div className="flex min-h-screen flex-1 flex-col pb-24 md:pb-12 md:pl-64 md:pt-16">
+        {/* Desktop FIXED top bar — never scrolls away */}
+        <header className="glass hidden h-16 items-center justify-between border-b px-8 md:fixed md:top-0 md:right-0 md:left-64 md:z-30 md:flex">
           <div className="flex items-center gap-3">
             <span className="text-[15px] font-semibold text-[var(--label)]">
               {getPageTitle(pathname)}

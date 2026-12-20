@@ -1,4 +1,4 @@
-import { ChevronRight, FileText, LogIn, Map, Settings, ShieldCheck } from "lucide-react";
+import { Bell, Calendar, ChevronRight, FileText, LogIn, Map, Settings, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
 export default function MorePage() {
@@ -13,6 +13,22 @@ export default function MorePage() {
           <div className="flex items-center gap-3">
             <Map size={20} className="text-[var(--accent)]" />
             <span className="text-[16px]">20-Week Roadmap &amp; Checkpoints</span>
+          </div>
+          <ChevronRight size={18} className="text-[var(--label-3)]" />
+        </Link>
+
+        <Link href="/calendar" className="grouped-row hover:bg-[var(--surface-2)]/60">
+          <div className="flex items-center gap-3">
+            <Calendar size={20} className="text-[var(--negative)]" />
+            <span className="text-[16px]">Economic Calendar &amp; Outlook</span>
+          </div>
+          <ChevronRight size={18} className="text-[var(--label-3)]" />
+        </Link>
+
+        <Link href="/notifications" className="grouped-row hover:bg-[var(--surface-2)]/60">
+          <div className="flex items-center gap-3">
+            <Bell size={20} className="text-[var(--accent)]" />
+            <span className="text-[16px]">Telegram Alerts</span>
           </div>
           <ChevronRight size={18} className="text-[var(--label-3)]" />
         </Link>
