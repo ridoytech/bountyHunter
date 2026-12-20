@@ -1,0 +1,1266 @@
+{
+  "weeks": [
+    {
+      "week_no": 1,
+      "phase": "Foundation",
+      "title": "Week 1 — Foundation",
+      "goal": "PDF রোডম্যাপের Week 1 (Foundation) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 1-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 2,
+      "phase": "Foundation",
+      "title": "Week 2 — Foundation",
+      "goal": "PDF রোডম্যাপের Week 2 (Foundation) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 2-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 3,
+      "phase": "Foundation",
+      "title": "Week 3 — Foundation",
+      "goal": "PDF রোডম্যাপের Week 3 (Foundation) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 3-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 4,
+      "phase": "Price Action",
+      "title": "Week 4 — Price Action",
+      "goal": "PDF রোডম্যাপের Week 4 (Price Action) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 4-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 5,
+      "phase": "Price Action",
+      "title": "Week 5 — Price Action",
+      "goal": "PDF রোডম্যাপের Week 5 (Price Action) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 5-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 6,
+      "phase": "Price Action",
+      "title": "Week 6 — Price Action",
+      "goal": "PDF রোডম্যাপের Week 6 (Price Action) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 6-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 7,
+      "phase": "Risk & Psychology",
+      "title": "Week 7 — Risk & Psychology",
+      "goal": "PDF রোডম্যাপের Week 7 (Risk & Psychology) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 7-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 8,
+      "phase": "Risk & Psychology",
+      "title": "Week 8 — Risk & Psychology",
+      "goal": "PDF রোডম্যাপের Week 8 (Risk & Psychology) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 8-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 9,
+      "phase": "Risk & Psychology",
+      "title": "Week 9 — Risk & Psychology",
+      "goal": "PDF রোডম্যাপের Week 9 (Risk & Psychology) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 9-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 10,
+      "phase": "SMC",
+      "title": "Week 10 — SMC",
+      "goal": "PDF রোডম্যাপের Week 10 (SMC) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 10-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 11,
+      "phase": "SMC",
+      "title": "Week 11 — SMC",
+      "goal": "PDF রোডম্যাপের Week 11 (SMC) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 11-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 12,
+      "phase": "SMC",
+      "title": "Week 12 — SMC",
+      "goal": "PDF রোডম্যাপের Week 12 (SMC) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 12-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 13,
+      "phase": "Advanced",
+      "title": "Week 13 — Advanced",
+      "goal": "PDF রোডম্যাপের Week 13 (Advanced) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 13-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 14,
+      "phase": "Advanced",
+      "title": "Week 14 — Advanced",
+      "goal": "PDF রোডম্যাপের Week 14 (Advanced) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 14-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 15,
+      "phase": "Advanced",
+      "title": "Week 15 — Advanced",
+      "goal": "PDF রোডম্যাপের Week 15 (Advanced) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 15-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 16,
+      "phase": "Strategy",
+      "title": "Week 16 — Strategy",
+      "goal": "PDF রোডম্যাপের Week 16 (Strategy) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 16-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 17,
+      "phase": "Strategy",
+      "title": "Week 17 — Strategy",
+      "goal": "PDF রোডম্যাপের Week 17 (Strategy) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 17-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 18,
+      "phase": "Strategy",
+      "title": "Week 18 — Strategy",
+      "goal": "PDF রোডম্যাপের Week 18 (Strategy) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 18-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 19,
+      "phase": "Forward Test",
+      "title": "Week 19 — Forward Test",
+      "goal": "PDF রোডম্যাপের Week 19 (Forward Test) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 19-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    },
+    {
+      "week_no": 20,
+      "phase": "Forward Test",
+      "title": "Week 20 — Forward Test",
+      "goal": "PDF রোডম্যাপের Week 20 (Forward Test) লক্ষ্য সম্পন্ন করা।",
+      "checkpoint_text": "Week 20-এর না দেখে ১০ লাইন review লিখে checkpoint পাস করো।"
+    }
+  ],
+  "days": [
+    {
+      "day_no": 1,
+      "week_no": 1,
+      "title": "Forex কী ও কারা trade করে",
+      "body": "PDF রোডম্যাপের Day 1 পাঠ।",
+      "exercise": "EUR/USD সম্পর্কে ৫ লাইন নোট লেখো।",
+      "is_review": false
+    },
+    {
+      "day_no": 2,
+      "week_no": 1,
+      "title": "Day 2 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 3,
+      "week_no": 1,
+      "title": "Day 3 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 4,
+      "week_no": 1,
+      "title": "Day 4 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 5,
+      "week_no": 1,
+      "title": "Day 5 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 6,
+      "week_no": 1,
+      "title": "Day 6 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 7,
+      "week_no": 1,
+      "title": "Week 1 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 8,
+      "week_no": 2,
+      "title": "Trading Sessions (Asia/Dhaka)",
+      "body": "Sydney, Tokyo, London, New York সেশন পরিচিতি।",
+      "exercise": "নিজের সুবিধাজনক session চিহ্নিত করো।",
+      "is_review": false
+    },
+    {
+      "day_no": 9,
+      "week_no": 2,
+      "title": "Day 9 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 10,
+      "week_no": 2,
+      "title": "Day 10 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 11,
+      "week_no": 2,
+      "title": "Day 11 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 12,
+      "week_no": 2,
+      "title": "Day 12 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 13,
+      "week_no": 2,
+      "title": "Day 13 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 14,
+      "week_no": 2,
+      "title": "Week 2 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 15,
+      "week_no": 3,
+      "title": "Day 15 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 16,
+      "week_no": 3,
+      "title": "Day 16 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 17,
+      "week_no": 3,
+      "title": "Day 17 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 18,
+      "week_no": 3,
+      "title": "Day 18 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 19,
+      "week_no": 3,
+      "title": "Day 19 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 20,
+      "week_no": 3,
+      "title": "Day 20 — Foundation পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 21,
+      "week_no": 3,
+      "title": "Week 3 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 22,
+      "week_no": 4,
+      "title": "Day 22 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 23,
+      "week_no": 4,
+      "title": "Day 23 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 24,
+      "week_no": 4,
+      "title": "Day 24 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 25,
+      "week_no": 4,
+      "title": "Day 25 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 26,
+      "week_no": 4,
+      "title": "Day 26 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 27,
+      "week_no": 4,
+      "title": "Day 27 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 28,
+      "week_no": 4,
+      "title": "Week 4 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 29,
+      "week_no": 5,
+      "title": "Day 29 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 30,
+      "week_no": 5,
+      "title": "Day 30 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 31,
+      "week_no": 5,
+      "title": "Day 31 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 32,
+      "week_no": 5,
+      "title": "Day 32 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 33,
+      "week_no": 5,
+      "title": "Day 33 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 34,
+      "week_no": 5,
+      "title": "ATR ও Stop Loss",
+      "body": "ATR ব্যবহার করে SL দূরত্বের ধারণা।",
+      "exercise": "৩টি pair-এ ATR নোট করো।",
+      "is_review": false
+    },
+    {
+      "day_no": 35,
+      "week_no": 5,
+      "title": "Week 5 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 36,
+      "week_no": 6,
+      "title": "Day 36 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 37,
+      "week_no": 6,
+      "title": "Day 37 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 38,
+      "week_no": 6,
+      "title": "Day 38 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 39,
+      "week_no": 6,
+      "title": "Day 39 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 40,
+      "week_no": 6,
+      "title": "Day 40 — Price Action পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 41,
+      "week_no": 6,
+      "title": "সাধারণ ট্রেডিং ভুল",
+      "body": "FOMO, Revenge, Overtrading শনাক্ত করা।",
+      "exercise": "নিজের সম্ভাব্য ভুলের তালিকা লেখো।",
+      "is_review": false
+    },
+    {
+      "day_no": 42,
+      "week_no": 6,
+      "title": "Week 6 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 43,
+      "week_no": 7,
+      "title": "Day 43 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 44,
+      "week_no": 7,
+      "title": "Day 44 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 45,
+      "week_no": 7,
+      "title": "Day 45 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 46,
+      "week_no": 7,
+      "title": "Day 46 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 47,
+      "week_no": 7,
+      "title": "Daily Loss Limit নিয়ম",
+      "body": "দৈনিক সীমায় পৌঁছালে সেদিনের মতো বন্ধ।",
+      "exercise": "নিজের daily ও weekly limit সেট করো।",
+      "is_review": false
+    },
+    {
+      "day_no": 48,
+      "week_no": 7,
+      "title": "Day 48 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 49,
+      "week_no": 7,
+      "title": "Week 7 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 50,
+      "week_no": 8,
+      "title": "Day 50 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 51,
+      "week_no": 8,
+      "title": "টানা হার ও আবেগ নিয়ন্ত্রণ",
+      "body": "টানা ৩ হারের পর বিরতির গুরুত্ব।",
+      "exercise": "ভুলের ট্যাগগুলো রিভিউ করো।",
+      "is_review": false
+    },
+    {
+      "day_no": 52,
+      "week_no": 8,
+      "title": "Day 52 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 53,
+      "week_no": 8,
+      "title": "Trading Journal টেমপ্লেট",
+      "body": "প্রতিটি ট্রেডের সম্পূর্ণ রেকর্ড রাখা।",
+      "exercise": "প্রথম ডেমো ট্রেড জার্নালে তোলো।",
+      "is_review": false
+    },
+    {
+      "day_no": 54,
+      "week_no": 8,
+      "title": "Pre-trade Checklist",
+      "body": "ট্রেডের আগে ৭টি প্রশ্নের চেকলিস্ট।",
+      "exercise": "চেকলিস্ট ছাড়া কোনো ট্রেড না নেওয়া।",
+      "is_review": false
+    },
+    {
+      "day_no": 55,
+      "week_no": 8,
+      "title": "Day 55 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 56,
+      "week_no": 8,
+      "title": "Week 8 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 57,
+      "week_no": 9,
+      "title": "Day 57 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 58,
+      "week_no": 9,
+      "title": "Day 58 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 59,
+      "week_no": 9,
+      "title": "Day 59 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 60,
+      "week_no": 9,
+      "title": "Day 60 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 61,
+      "week_no": 9,
+      "title": "Day 61 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 62,
+      "week_no": 9,
+      "title": "Day 62 — Risk & Psychology পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 63,
+      "week_no": 9,
+      "title": "Week 9 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 64,
+      "week_no": 10,
+      "title": "Day 64 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 65,
+      "week_no": 10,
+      "title": "Day 65 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 66,
+      "week_no": 10,
+      "title": "Day 66 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 67,
+      "week_no": 10,
+      "title": "Day 67 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 68,
+      "week_no": 10,
+      "title": "Day 68 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 69,
+      "week_no": 10,
+      "title": "Day 69 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 70,
+      "week_no": 10,
+      "title": "Week 10 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 71,
+      "week_no": 11,
+      "title": "Day 71 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 72,
+      "week_no": 11,
+      "title": "Day 72 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 73,
+      "week_no": 11,
+      "title": "Day 73 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 74,
+      "week_no": 11,
+      "title": "Day 74 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 75,
+      "week_no": 11,
+      "title": "Day 75 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 76,
+      "week_no": 11,
+      "title": "Day 76 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 77,
+      "week_no": 11,
+      "title": "Week 11 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 78,
+      "week_no": 12,
+      "title": "Day 78 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 79,
+      "week_no": 12,
+      "title": "Day 79 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 80,
+      "week_no": 12,
+      "title": "Day 80 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 81,
+      "week_no": 12,
+      "title": "Day 81 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 82,
+      "week_no": 12,
+      "title": "Day 82 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 83,
+      "week_no": 12,
+      "title": "Day 83 — SMC পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 84,
+      "week_no": 12,
+      "title": "Week 12 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 85,
+      "week_no": 13,
+      "title": "Day 85 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 86,
+      "week_no": 13,
+      "title": "Day 86 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 87,
+      "week_no": 13,
+      "title": "Day 87 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 88,
+      "week_no": 13,
+      "title": "Day 88 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 89,
+      "week_no": 13,
+      "title": "Day 89 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 90,
+      "week_no": 13,
+      "title": "Day 90 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 91,
+      "week_no": 13,
+      "title": "Week 13 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 92,
+      "week_no": 14,
+      "title": "Day 92 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 93,
+      "week_no": 14,
+      "title": "Day 93 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 94,
+      "week_no": 14,
+      "title": "Day 94 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 95,
+      "week_no": 14,
+      "title": "Day 95 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 96,
+      "week_no": 14,
+      "title": "Day 96 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 97,
+      "week_no": 14,
+      "title": "Day 97 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 98,
+      "week_no": 14,
+      "title": "Week 14 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 99,
+      "week_no": 15,
+      "title": "Day 99 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 100,
+      "week_no": 15,
+      "title": "Day 100 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 101,
+      "week_no": 15,
+      "title": "Day 101 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 102,
+      "week_no": 15,
+      "title": "Red Folder News নিয়ম",
+      "body": "বড় নিউজের ১৫–৩০ মিনিট আগে-পরে বিরতি।",
+      "exercise": "সপ্তাহের বড় নিউজগুলো নোট করো।",
+      "is_review": false
+    },
+    {
+      "day_no": 103,
+      "week_no": 15,
+      "title": "Day 103 — Advanced পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 104,
+      "week_no": 15,
+      "title": "Weekly Outlook",
+      "body": "প্রতি রবিবার সপ্তাহের নিউজ ও বাজার পরিকল্পনা।",
+      "exercise": "আসন্ন সপ্তাহের Outlook লেখো।",
+      "is_review": false
+    },
+    {
+      "day_no": 105,
+      "week_no": 15,
+      "title": "Week 15 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 106,
+      "week_no": 16,
+      "title": "Currency Correlation",
+      "body": "pair গুলোর পারস্পরিক সম্পর্ক।",
+      "exercise": "EURUSD বনাম DXY/GBPUSD তুলনা করো।",
+      "is_review": false
+    },
+    {
+      "day_no": 107,
+      "week_no": 16,
+      "title": "Day 107 — Strategy পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 108,
+      "week_no": 16,
+      "title": "Day 108 — Strategy পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 109,
+      "week_no": 16,
+      "title": "Day 109 — Strategy পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 110,
+      "week_no": 16,
+      "title": "Day 110 — Strategy পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 111,
+      "week_no": 16,
+      "title": "Day 111 — Strategy পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 112,
+      "week_no": 16,
+      "title": "Week 16 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 113,
+      "week_no": 17,
+      "title": "Day 113 — Strategy পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 114,
+      "week_no": 17,
+      "title": "Day 114 — Strategy পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 115,
+      "week_no": 17,
+      "title": "Day 115 — Strategy পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 116,
+      "week_no": 17,
+      "title": "Day 116 — Strategy পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 117,
+      "week_no": 17,
+      "title": "Day 117 — Strategy পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 118,
+      "week_no": 17,
+      "title": "Day 118 — Strategy পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 119,
+      "week_no": 17,
+      "title": "Week 17 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 120,
+      "week_no": 18,
+      "title": "Day 120 — Strategy পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 121,
+      "week_no": 18,
+      "title": "Monte Carlo ও মানসিক প্রস্তুতি",
+      "body": "টানা হার ও drawdown-এর বাস্তব সম্ভাবনা।",
+      "exercise": "সিমুলেশন চালিয়ে ফলাফল দেখো।",
+      "is_review": false
+    },
+    {
+      "day_no": 122,
+      "week_no": 18,
+      "title": "Backtest Leak খোঁজা",
+      "body": "session, pair ও setup মান অনুযায়ী ফল ভাগ।",
+      "exercise": "দুর্বলতম ক্ষেত্রটি চিহ্নিত করো।",
+      "is_review": false
+    },
+    {
+      "day_no": 123,
+      "week_no": 18,
+      "title": "Overfitting এড়ানো (১)",
+      "body": "একবারে একটি মাত্র নিয়ম পরিবর্তন করা।",
+      "exercise": "Strategy version v0.1 সংরক্ষণ করো।",
+      "is_review": false
+    },
+    {
+      "day_no": 124,
+      "week_no": 18,
+      "title": "Out-of-sample পরীক্ষা",
+      "body": "অন্য pair বা সময়ে ৫০ ট্রেডে যাচাই।",
+      "exercise": "পরীক্ষার পরিকল্পনা লেখো।",
+      "is_review": false
+    },
+    {
+      "day_no": 125,
+      "week_no": 18,
+      "title": "Plan v1.0 ফ্রিজ",
+      "body": "নিয়ম চূড়ান্ত করে লক করা।",
+      "exercise": "Strategy v1.0 freeze করো।",
+      "is_review": false
+    },
+    {
+      "day_no": 126,
+      "week_no": 18,
+      "title": "Week 18 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 127,
+      "week_no": 19,
+      "title": "Day 127 — Forward Test পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 128,
+      "week_no": 19,
+      "title": "শূন্য-ট্রেডের সফল দিন (১)",
+      "body": "Setup না থাকলে বসে থাকাও শৃঙ্খলা।",
+      "exercise": "দিনের check-in সম্পন্ন করো।",
+      "is_review": false
+    },
+    {
+      "day_no": 129,
+      "week_no": 19,
+      "title": "Day 129 — Forward Test পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 130,
+      "week_no": 19,
+      "title": "Day 130 — Forward Test পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 131,
+      "week_no": 19,
+      "title": "Day 131 — Forward Test পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 132,
+      "week_no": 19,
+      "title": "Day 132 — Forward Test পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 133,
+      "week_no": 19,
+      "title": "Week 19 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    },
+    {
+      "day_no": 134,
+      "week_no": 20,
+      "title": "শূন্য-ট্রেডের সফল দিন (২)",
+      "body": "ধৈর্য ও নিয়ম মানার অনুশীলন।",
+      "exercise": "দিনের check-in ও নোট লেখো।",
+      "is_review": false
+    },
+    {
+      "day_no": 135,
+      "week_no": 20,
+      "title": "Day 135 — Forward Test পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 136,
+      "week_no": 20,
+      "title": "গভীর সাপ্তাহিক Analysis",
+      "body": "নিজের জার্নাল ও ভুলের হিটম্যাপ বিশ্লেষণ।",
+      "exercise": "সাপ্তাহিক রিপোর্ট লেখো।",
+      "is_review": false
+    },
+    {
+      "day_no": 137,
+      "week_no": 20,
+      "title": "টানা ৩ হারের প্রটোকল",
+      "body": "টানা ৩ হারলে কী করব — লিখিত পরিকল্পনা।",
+      "exercise": "সেটিংসে নিজের পরিকল্পনা সংরক্ষণ করো।",
+      "is_review": false
+    },
+    {
+      "day_no": 138,
+      "week_no": 20,
+      "title": "Day 138 — Forward Test পাঠ",
+      "body": "তোমার PDF রোডম্যাপ থেকে এই দিনের পাঠ এখানে যুক্ত করো।",
+      "exercise": "৩০ মি পড়া · ৬০–৯০ মি practice · ১৫ মি journal।",
+      "is_review": false
+    },
+    {
+      "day_no": 139,
+      "week_no": 20,
+      "title": "Go-live Readiness যাচাই",
+      "body": "৪টি শর্ত ও আইনি সতর্কতা পর্যালোচনা।",
+      "exercise": "Go-live checklist যাচাই করো।",
+      "is_review": false
+    },
+    {
+      "day_no": 140,
+      "week_no": 20,
+      "title": "Week 20 Review & Checkpoint",
+      "body": "এই সপ্তাহের সব পাঠ না দেখে ১০ লাইনে সারসংক্ষেপ লেখো।",
+      "exercise": "সাপ্তাহিক checkpoint প্রশ্নের উত্তর দাও।",
+      "is_review": true
+    }
+  ]
+}
