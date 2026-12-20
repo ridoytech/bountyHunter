@@ -3,6 +3,7 @@ import { Hind_Siliguri, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Providers } from "@/components/providers";
+import { PwaRegister } from "@/components/pwa-register";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
   title: "Bounty Hunter — Forex Mastery OS",
   description:
     "Personal 140-day Forex learning OS, trading journal, risk calculator, and discipline tracker.",
+  manifest: "/manifest.webmanifest",
   icons: {
     icon: "/logo.jpg",
     apple: "/logo.jpg",
@@ -54,6 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body className={`${plusJakarta.variable} ${hindSiliguri.variable}`}>
         <Providers>
+          <PwaRegister />
           <AppShell>{children}</AppShell>
         </Providers>
       </body>

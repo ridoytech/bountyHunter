@@ -4,10 +4,12 @@ import {
   BarChart3,
   BookOpen,
   Compass,
+  FileText,
   Map,
   MoreHorizontal,
   Search,
   Settings,
+  ShieldCheck,
   Wrench,
 } from "lucide-react";
 import Link from "next/link";
@@ -32,6 +34,9 @@ const sidebarNav = [
   { href: "/journal", labelBn: "Journal", labelEn: "Journal", icon: BookOpen },
   { href: "/tools", labelBn: "Calculators & Tools", labelEn: "Calculators & Tools", icon: Wrench },
   { href: "/insights", labelBn: "Insights", labelEn: "Insights", icon: BarChart3 },
+  { href: "/notes", labelBn: "Notes & Library", labelEn: "Notes & Library", icon: FileText },
+  { href: "/plan", labelBn: "Plan & Freeze", labelEn: "Plan & Freeze", icon: ShieldCheck },
+  { href: "/go-live", labelBn: "Go-live Score", labelEn: "Go-live Score", icon: ShieldCheck },
   { href: "/settings", labelBn: "Settings", labelEn: "Settings", icon: Settings },
 ];
 
