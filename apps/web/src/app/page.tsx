@@ -22,6 +22,7 @@ import {
   type RoadmapWeek,
   type TrackerState,
 } from "@/lib/local-store";
+import { DisciplinePanel } from "@/components/discipline-panel";
 import { useAppLocale } from "@/components/providers";
 
 const weeks = roadmapData.weeks as RoadmapWeek[];
@@ -322,6 +323,8 @@ export default function TodayPage() {
       </section>
 
       {/* Quick module links */}
+      <DisciplinePanel />
+
       <div className="grid gap-3 sm:grid-cols-2">
         <Link href="/roadmap" className="grouped flex items-center justify-between p-4 transition hover:bg-[var(--surface-2)]/60">
           <div className="flex items-center gap-3">
