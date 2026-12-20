@@ -141,7 +141,7 @@ export function CommandPalette({
                 ? "কমান্ড খোঁজো... (যেমন: ক্যালকুলেটর, নতুন ট্রেড)"
                 : "Search commands... (e.g., calculator, new trade)"
             }
-            className="w-full bg-transparent text-[15px] text-[var(--label)] outline-none placeholder:text-[var(--label-3)]"
+            className="no-focus-ring w-full border-0 bg-transparent text-[15px] text-[var(--label)] outline-none placeholder:text-[var(--label-3)]"
           />
           <button
             type="button"

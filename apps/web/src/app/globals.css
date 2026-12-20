@@ -219,9 +219,15 @@ html[lang="en"],
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-:focus-visible {
+:focus-visible:not(.no-focus-ring) {
   outline: 3px solid rgba(10, 132, 255, 0.45);
   outline-offset: 2px;
+}
+
+.no-focus-ring:focus,
+.no-focus-ring:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
