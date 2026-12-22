@@ -15,6 +15,7 @@ import {
   upsertOAuthUser,
   type AuthSession,
 } from "@/lib/auth-store";
+import { fetchMySupabaseProfile } from "@/lib/supabase-users";
 import { getSupabaseClient } from "@/lib/supabase";
 
 interface AppContextValue {
@@ -88,30 +89,52 @@ export function Providers({ children }: { children: ReactNode }) {
 
     supabase.auth
       .getSession()
-      .then(({ data }) => {
+      .then(async ({ data }) => {
         const sbUser = data.session?.user;
         if (sbUser?.email) {
           const fullName =
             typeof sbUser.user_metadata?.full_name === "string"
               ? sbUser.user_metadata.full_name
               : sbUser.email.split("@")[0] ?? "Trader";
-          const synced = upsertOAuthUser(sbUser.id, sbUser.email, fullName);
-          setSessionState(synced);
+          const dbSession = await fetchMySupabaseProfile(
+            sbUser.id,
+            sbUser.email,
+            fullName,
+          );
+          if (dbSession) {
+            saveSession(dbSession);
+            setSessionState(dbSession);
+          } else {
+            const synced = upsertOAuthUser(sbUser.id, sbUser.email, fullName);
+            setSessionState(synced);
+          }
         }
       })
       .finally(() => setAuthReady(true));
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, sbSession) => {
-      const sbUser = sbSession?.user;
-      if (sbUser?.email) {
-        const fullName =
-          typeof sbUser.user_metadata?.full_name === "string"
-            ? sbUser.user_metadata.full_name
-            : sbUser.email.split("@")[0] ?? "Trader";
-        const synced = upsertOAuthUser(sbUser.id, sbUser.email, fullName);
-        setSessionState(synced);
-      }
-    });
+    const { data: sub } = supabase.auth.onAuthStateChange(
+      (_event, sbSession) => {
+        const sbUser = sbSession?.user;
+        const userEmail = sbUser?.email;
+        if (sbUser && userEmail) {
+          const fullName =
+            typeof sbUser.user_metadata?.full_name === "string"
+              ? sbUser.user_metadata.full_name
+              : userEmail.split("@")[0] ?? "Trader";
+          void fetchMySupabaseProfile(sbUser.id, userEmail, fullName).then(
+            (dbSession) => {
+              if (dbSession) {
+                saveSession(dbSession);
+                setSessionState(dbSession);
+              } else {
+                const synced = upsertOAuthUser(sbUser.id, userEmail, fullName);
+                setSessionState(synced);
+              }
+            },
+          );
+        }
+      },
+    );
 
     return () => {
       sub.subscription.unsubscribe();

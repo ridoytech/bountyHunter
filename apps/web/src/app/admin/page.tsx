@@ -22,6 +22,11 @@ import {
   toggleUserRoleByAdmin,
   type AppUser,
 } from "@/lib/auth-store";
+import {
+  fetchAllSupabaseUsers,
+  updateSupabaseUserAccess,
+  updateSupabaseUserRole,
+} from "@/lib/supabase-users";
 import { useAppLocale, useAuth } from "@/components/providers";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -41,9 +46,16 @@ export default function AdminPage() {
   const [allowRoadmap, setAllowRoadmap] = useState(false);
   const [role, setRole] = useState<"user" | "admin">("user");
   const [notice, setNotice] = useState<string | null>(null);
+  const [source, setSource] = useState<"supabase" | "local">("local");
 
   useEffect(() => {
     setUsers(loadUsers());
+    void fetchAllSupabaseUsers().then((remote) => {
+      if (remote && remote.length > 0) {
+        setUsers(remote);
+        setSource("supabase");
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -109,13 +121,46 @@ export default function AdminPage() {
     setTimeout(() => setNotice(null), 2500);
   }
 
-  function handleToggleAccess(id: string) {
+  async function handleToggleAccess(id: string) {
+    if (source === "supabase") {
+      const target = users.find((u) => u.id === id);
+      if (!target) return;
+      const ok = await updateSupabaseUserAccess(id, !target.roadmapAllowed);
+      if (ok) {
+        setUsers((prev) =>
+          prev.map((u) =>
+            u.id === id ? { ...u, roadmapAllowed: !u.roadmapAllowed } : u,
+          ),
+        );
+        refreshSession();
+        flash(locale === "bn" ? "পারমিশন Supabase-এ আপডেট হয়েছে" : "Access updated in Supabase");
+        return;
+      }
+    }
     setUsers(toggleUserRoadmapAccess(id));
     refreshSession();
     flash(locale === "bn" ? "পারমিশন আপডেট হয়েছে" : "Access updated");
   }
 
-  function handleToggleRole(id: string) {
+  async function handleToggleRole(id: string) {
+    if (source === "supabase") {
+      const target = users.find((u) => u.id === id);
+      if (!target) return;
+      const nextRole: "admin" | "user" = target.role === "admin" ? "user" : "admin";
+      const ok = await updateSupabaseUserRole(id, nextRole);
+      if (ok) {
+        setUsers((prev) =>
+          prev.map((u) =>
+            u.id === id
+              ? { ...u, role: nextRole, roadmapAllowed: nextRole === "admin" ? true : u.roadmapAllowed }
+              : u,
+          ),
+        );
+        refreshSession();
+        flash(locale === "bn" ? "রোল Supabase-এ আপডেট হয়েছে" : "Role updated in Supabase");
+        return;
+      }
+    }
     setUsers(toggleUserRoleByAdmin(id));
     refreshSession();
     flash(locale === "bn" ? "রোল পরিবর্তন হয়েছে" : "Role updated");
