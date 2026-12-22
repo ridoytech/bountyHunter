@@ -336,36 +336,21 @@ export default function RiskPlanPage() {
           />
         </div>
 
-        {/* Stake / Risk with % OR Direct $ Toggle */}
+        {/* Stake / Risk with clean inline unit switch */}
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <label className="text-[12px] text-[var(--label-2)]">
               {state.mode === "binary" ? "প্রতি ট্রেডে Stake" : "প্রতি ট্রেডে Risk"}
             </label>
-            <div className="flex rounded-[7px] bg-[var(--surface-2)] p-0.5 text-[11px] font-semibold">
-              <button
-                type="button"
-                onClick={() => update({ riskUnit: "pct" })}
-                className={`no-focus-ring rounded-[5px] px-2 py-0.5 transition ${
-                  state.riskUnit === "pct"
-                    ? "bg-[var(--accent)] text-white"
-                    : "text-[var(--label-3)]"
-                }`}
-              >
-                %
-              </button>
-              <button
-                type="button"
-                onClick={() => update({ riskUnit: "usd" })}
-                className={`no-focus-ring rounded-[5px] px-2 py-0.5 transition ${
-                  state.riskUnit === "usd"
-                    ? "bg-[var(--accent)] text-white"
-                    : "text-[var(--label-3)]"
-                }`}
-              >
-                $
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() =>
+                update({ riskUnit: state.riskUnit === "pct" ? "usd" : "pct" })
+              }
+              className="no-focus-ring text-[11px] font-medium text-[var(--accent)] hover:underline"
+            >
+              {state.riskUnit === "pct" ? "$ দিয়ে লিখো" : "% দিয়ে লিখো"}
+            </button>
           </div>
           {state.riskUnit === "pct" ? (
             <NumberStepper
