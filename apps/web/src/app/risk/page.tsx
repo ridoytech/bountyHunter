@@ -2,6 +2,7 @@
 
 import {
   CheckCircle2,
+  ChevronDown,
   PauseCircle,
   RotateCcw,
   ShieldCheck,
@@ -10,7 +11,6 @@ import {
   Undo2,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { NumberStepper } from "@/components/ui/number-stepper";
 import { useAppLocale } from "@/components/providers";
 
 type MarketMode = "binary" | "forex";
@@ -63,6 +63,7 @@ function getDhakaToday(): { iso: string; label: string } {
 export default function RiskPlanPage() {
   const { locale } = useAppLocale();
   const today = getDhakaToday();
+  const [setupOpen, setSetupOpen] = useState(true);
 
   const [state, setState] = useState<SessionState>({
     date: today.iso,
@@ -119,7 +120,6 @@ export default function RiskPlanPage() {
   const remainingToGoal = Math.max(0, state.targetBalance - currentBalance);
   const remainingLossBuffer = Math.max(0, currentBalance - stopFloor);
 
-  // Effective risk % based on selected unit (% or direct $)
   const effectivePct = useMemo(() => {
     if (state.riskUnit === "pct") return state.riskPct;
     return state.startBalance > 0
@@ -159,7 +159,7 @@ export default function RiskPlanPage() {
       if (lastTrade.outcome === "win") {
         if (state.sizing === "dynamic_pct") {
           reasonBn = `আগের ট্রেডে +$${lastTrade.pnl.toFixed(2)} লাভ হয়েছে! নতুন ব্যালেন্স ($${currentBalance.toFixed(2)}) অনুযায়ী পরের ট্রেড $${safeStake.toFixed(2)}।`;
-          reasonEn = `Last trade won +$${lastTrade.pnl.toFixed(2)}. Scaled safely to $${safeStake.toFixed(2)} for $${currentBalance.toFixed(2)} balance.`;
+          reasonEn = `Last trade won +$${lastTrade.pnl.toFixed(2)}. Scaled safely to $${safeStake.toFixed(2)}.`;
         } else {
           reasonBn = `আগের ট্রেডে লাভ হয়েছে। ফ্ল্যাট মোডে একই $${safeStake.toFixed(2)} নাও।`;
           reasonEn = `Last trade won. Keep flat stake at $${safeStake.toFixed(2)}.`;
@@ -167,7 +167,7 @@ export default function RiskPlanPage() {
       } else {
         if (state.sizing === "dynamic_pct") {
           reasonBn = `আগের ট্রেডে -$${Math.abs(lastTrade.pnl).toFixed(2)} লস হয়েছে। ব্যালেন্স বাঁচাতে পরের ট্রেড কমিয়ে $${safeStake.toFixed(2)} করা হলো।`;
-          reasonEn = `Last trade lost -$${Math.abs(lastTrade.pnl).toFixed(2)}. Reduced next stake to $${safeStake.toFixed(2)} to protect capital.`;
+          reasonEn = `Last trade lost -$${Math.abs(lastTrade.pnl).toFixed(2)}. Reduced next stake to $${safeStake.toFixed(2)}.`;
         } else {
           reasonBn = `আগের ট্রেডে লস হয়েছে। একই ফ্ল্যাট $${safeStake.toFixed(2)} নাও।`;
           reasonEn = `Last trade lost. Stay disciplined with flat $${safeStake.toFixed(2)}.`;
@@ -254,18 +254,13 @@ export default function RiskPlanPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[12px] font-semibold text-[var(--accent)] tabular">
-            {today.label} · Live Session Tracker
+            {today.label} · Live Session
           </span>
           <h1 className="mt-2 text-[28px] font-bold tracking-tight md:text-[32px]">
             {locale === "bn"
               ? "আজকের ট্রেডিং মানি ম্যানেজমেন্ট"
-              : "Today's Session Money Management"}
+              : "Today's Money Management"}
           </h1>
-          <p className="mt-1 text-[14px] text-[var(--label-2)]">
-            {locale === "bn"
-              ? "প্রতিটি ট্রেডের পর Win/Loss চাপলে নতুন ব্যালেন্স অনুযায়ী পরের ট্রেড কত ডলারের হবে তা সাথে সাথে দেখাবে।"
-              : "Tap Win or Loss after each trade to get the exact next trade size based on your live balance."}
-          </p>
         </div>
 
         <div className="flex rounded-[12px] bg-[var(--surface)] p-1">
@@ -294,210 +289,7 @@ export default function RiskPlanPage() {
         </div>
       </div>
 
-      {/* Session Setup with sleek NumberSteppers + % / $ Toggle */}
-      <div className="grouped grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div>
-          <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-            আজকের শুরুর Balance
-          </label>
-          <NumberStepper
-            value={state.startBalance}
-            onChange={(v) => update({ startBalance: v })}
-            step={5}
-            min={1}
-            prefix="$"
-            disabled={state.trades.length > 0}
-          />
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-            আজকের Target Balance
-          </label>
-          <NumberStepper
-            value={state.targetBalance}
-            onChange={(v) => update({ targetBalance: v })}
-            step={5}
-            min={1}
-            prefix="$"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-            আজকে সর্বোচ্চ Loss Limit
-          </label>
-          <NumberStepper
-            value={state.stopLossAmount}
-            onChange={(v) => update({ stopLossAmount: v })}
-            step={1}
-            min={1}
-            prefix="$"
-          />
-        </div>
-
-        {/* Stake / Risk with % OR Direct $ Toggle */}
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-[12px] text-[var(--label-2)]">
-              {state.mode === "binary" ? "প্রতি ট্রেডে Stake" : "প্রতি ট্রেডে Risk"}
-            </label>
-            <div className="flex rounded-[7px] bg-[var(--surface-2)] p-0.5 text-[11px] font-semibold">
-              <button
-                type="button"
-                onClick={() => update({ riskUnit: "pct" })}
-                className={`no-focus-ring rounded-[5px] px-2 py-0.5 transition ${
-                  state.riskUnit === "pct"
-                    ? "bg-[var(--accent)] text-white"
-                    : "text-[var(--label-3)]"
-                }`}
-              >
-                %
-              </button>
-              <button
-                type="button"
-                onClick={() => update({ riskUnit: "usd" })}
-                className={`no-focus-ring rounded-[5px] px-2 py-0.5 transition ${
-                  state.riskUnit === "usd"
-                    ? "bg-[var(--accent)] text-white"
-                    : "text-[var(--label-3)]"
-                }`}
-              >
-                $
-              </button>
-            </div>
-          </div>
-          {state.riskUnit === "pct" ? (
-            <NumberStepper
-              value={state.riskPct}
-              onChange={(v) => update({ riskPct: v })}
-              step={0.5}
-              min={0.5}
-              max={25}
-              suffix="%"
-            />
-          ) : (
-            <NumberStepper
-              value={state.riskUsd}
-              onChange={(v) => update({ riskUsd: v })}
-              step={0.5}
-              min={0.5}
-              max={state.startBalance}
-              prefix="$"
-            />
-          )}
-        </div>
-
-        {state.mode === "binary" ? (
-          <div>
-            <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-              Broker Payout
-            </label>
-            <NumberStepper
-              value={state.payoutPct}
-              onChange={(v) => update({ payoutPct: v })}
-              step={1}
-              min={50}
-              max={100}
-              suffix="%"
-            />
-          </div>
-        ) : (
-          <div>
-            <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-              Risk:Reward
-            </label>
-            <NumberStepper
-              value={state.rr}
-              onChange={(v) => update({ rr: v })}
-              step={0.5}
-              min={0.5}
-              max={10}
-              prefix="1:"
-            />
-          </div>
-        )}
-
-        <div>
-          <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-            {locale === "bn" ? "ট্রেড সাইজিং নিয়ম" : "Sizing Rule"}
-          </label>
-          <div className="grid h-10 grid-cols-2 gap-1 rounded-[12px] bg-[var(--surface-2)] p-1">
-            <button
-              type="button"
-              onClick={() => update({ sizing: "dynamic_pct" })}
-              className={`no-focus-ring rounded-[8px] text-[12px] font-semibold transition ${
-                state.sizing === "dynamic_pct"
-                  ? "bg-[var(--surface)] text-[var(--label)]"
-                  : "text-[var(--label-3)]"
-              }`}
-            >
-              {locale === "bn" ? "ডাইনামিক %" : "Dynamic %"}
-            </button>
-            <button
-              type="button"
-              onClick={() => update({ sizing: "flat" })}
-              className={`no-focus-ring rounded-[8px] text-[12px] font-semibold transition ${
-                state.sizing === "flat"
-                  ? "bg-[var(--surface)] text-[var(--label)]"
-                  : "text-[var(--label-3)]"
-              }`}
-            >
-              {locale === "bn" ? "ফ্ল্যাট (Fixed)" : "Flat Fixed"}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Live Status Strip */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-2)]">বর্তমান ব্যালেন্স</div>
-          <div className="mt-1 text-[24px] font-bold tabular">
-            ${currentBalance.toFixed(2)}
-          </div>
-          <div
-            className={`mt-0.5 text-[12px] font-semibold tabular ${
-              netPnl >= 0 ? "text-[var(--positive)]" : "text-[var(--negative)]"
-            }`}
-          >
-            {netPnl >= 0 ? `+$${netPnl.toFixed(2)}` : `-$${Math.abs(netPnl).toFixed(2)}`} আজ
-          </div>
-        </div>
-
-        <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-2)]">আজকের টার্গেট</div>
-          <div className="mt-1 text-[24px] font-bold tabular text-[var(--positive)]">
-            ${state.targetBalance.toFixed(2)}
-          </div>
-          <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
-            বাকি ${remainingToGoal.toFixed(2)} (~{suggestion.estWinsNeeded} win)
-          </div>
-        </div>
-
-        <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-2)]">Stop-Loss সীমা</div>
-          <div className="mt-1 text-[24px] font-bold tabular text-[var(--negative)]">
-            ${stopFloor.toFixed(2)}
-          </div>
-          <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
-            বাফার ${remainingLossBuffer.toFixed(2)} ({suggestion.lossesUntilStop} loss)
-          </div>
-        </div>
-
-        <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-2)]">আজকের ট্রেড</div>
-          <div className="mt-1 text-[24px] font-bold tabular">{state.trades.length}</div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">
-            <div
-              className="h-full rounded-full bg-[var(--positive)] transition-all"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Target Hit / Stop-Loss Hit Banners OR Live Next Trade Assistant */}
+      {/* Live Next Trade Hero Card (First & Cleanest!) */}
       {targetHit ? (
         <div className="rounded-[20px] bg-[var(--positive-soft)] p-6 text-center">
           <CheckCircle2 size={32} className="mx-auto mb-2 text-[var(--positive)]" />
@@ -505,11 +297,11 @@ export default function RiskPlanPage() {
             আজকের টার্গেট (${state.targetBalance}) পূর্ণ হয়েছে!
           </h2>
           <p className="mt-1 text-[14px] text-[var(--label-2)]">
-            শৃঙ্খলা মেনে এখন চার্ট বন্ধ করো। বেশি লোভে ওভারট্রেডিং করবে না।
+            শৃঙ্খলা মেনে এখন চার্ট বন্ধ করো।
           </p>
           <button type="button" onClick={resetSession} className="btn-secondary mt-4">
             <RotateCcw size={14} />
-            <span>নতুন সেশন শুরু করো</span>
+            <span>নতুন সেশন</span>
           </button>
         </div>
       ) : stopLossHit ? (
@@ -519,11 +311,11 @@ export default function RiskPlanPage() {
             আজকের Stop-Loss (${stopFloor.toFixed(2)}) ছুঁয়েছ — ট্রেডিং বন্ধ!
           </h2>
           <p className="mt-1 text-[14px] text-[var(--label-2)]">
-            একদিনে লস রিকভার করতে গিয়ে একাউন্ট জিরো করবে না। আজ বিশ্রাম নাও, আগামীকাল নতুনভাবে শুরু করো।
+            আজ বিশ্রাম নাও, আগামীকাল নতুনভাবে শুরু করো।
           </p>
           <button type="button" onClick={resetSession} className="btn-secondary mt-4">
             <RotateCcw size={14} />
-            <span>রিসেট করো</span>
+            <span>রিসেট</span>
           </button>
         </div>
       ) : (
@@ -538,10 +330,10 @@ export default function RiskPlanPage() {
                   ${suggestion.stake.toFixed(2)}
                 </span>
                 <span className="text-[14px] text-[var(--positive)] tabular">
-                  Win: +${suggestion.winProfit.toFixed(2)}
+                  Win +${suggestion.winProfit.toFixed(2)}
                 </span>
                 <span className="text-[14px] text-[var(--negative)] tabular">
-                  Loss: -${suggestion.stake.toFixed(2)}
+                  Loss -${suggestion.stake.toFixed(2)}
                 </span>
               </div>
               <p className="mt-1.5 text-[14px] text-[var(--label-2)]">
@@ -574,16 +366,208 @@ export default function RiskPlanPage() {
             <div className="mt-4 flex gap-2 border-t border-[var(--separator)] pt-4">
               <button type="button" onClick={undoLast} className="btn-secondary">
                 <Undo2 size={14} />
-                <span>Undo last</span>
+                <span>Undo</span>
               </button>
               <button type="button" onClick={resetSession} className="btn-secondary">
                 <RotateCcw size={14} />
-                <span>Reset today</span>
+                <span>Reset</span>
               </button>
             </div>
           )}
         </section>
       )}
+
+      {/* Compact 4-stat strip */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grouped p-4">
+          <div className="text-[12px] text-[var(--label-2)]">ব্যালেন্স</div>
+          <div className="mt-1 text-[22px] font-bold tabular">
+            ${currentBalance.toFixed(2)}
+          </div>
+          <div
+            className={`mt-0.5 text-[12px] font-semibold tabular ${
+              netPnl >= 0 ? "text-[var(--positive)]" : "text-[var(--negative)]"
+            }`}
+          >
+            {netPnl >= 0 ? `+$${netPnl.toFixed(2)}` : `-$${Math.abs(netPnl).toFixed(2)}`}
+          </div>
+        </div>
+
+        <div className="grouped p-4">
+          <div className="text-[12px] text-[var(--label-2)]">টার্গেট</div>
+          <div className="mt-1 text-[22px] font-bold tabular text-[var(--positive)]">
+            ${state.targetBalance.toFixed(2)}
+          </div>
+          <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
+            ~{suggestion.estWinsNeeded} win বাকি
+          </div>
+        </div>
+
+        <div className="grouped p-4">
+          <div className="text-[12px] text-[var(--label-2)]">Stop-Loss</div>
+          <div className="mt-1 text-[22px] font-bold tabular text-[var(--negative)]">
+            ${stopFloor.toFixed(2)}
+          </div>
+          <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
+            {suggestion.lossesUntilStop} loss বাফার
+          </div>
+        </div>
+
+        <div className="grouped p-4">
+          <div className="text-[12px] text-[var(--label-2)]">আজকের ট্রেড</div>
+          <div className="mt-1 text-[22px] font-bold tabular">{state.trades.length}</div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">
+            <div
+              className="h-full rounded-full bg-[var(--positive)] transition-all"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Ultra-clean iOS Inset Grouped List for Session Settings */}
+      <div className="grouped">
+        <button
+          type="button"
+          onClick={() => setSetupOpen((o) => !o)}
+          className="no-focus-ring flex w-full items-center justify-between px-4 py-3.5 text-left text-[14px] font-semibold"
+        >
+          <span>{locale === "bn" ? "সেশন সেটিংস" : "Session Settings"}</span>
+          <ChevronDown
+            size={16}
+            className={`text-[var(--label-3)] transition-transform ${
+              setupOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
+        {setupOpen && (
+          <div className="border-t border-[var(--separator)]">
+            <RowInput
+              label="আজকের শুরুর Balance"
+              prefix="$"
+              value={state.startBalance}
+              disabled={state.trades.length > 0}
+              onChange={(v) => update({ startBalance: Math.max(1, v) })}
+            />
+            <RowInput
+              label="আজকের Target Balance"
+              prefix="$"
+              value={state.targetBalance}
+              onChange={(v) => update({ targetBalance: Math.max(1, v) })}
+            />
+            <RowInput
+              label="সর্বোচ্চ Loss Limit"
+              prefix="$"
+              value={state.stopLossAmount}
+              onChange={(v) => update({ stopLossAmount: Math.max(1, v) })}
+            />
+
+            {/* Stake / Risk row with clean % / $ switch */}
+            <div className="grouped-row gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="text-[15px] font-medium">
+                  {state.mode === "binary" ? "প্রতি ট্রেডে Stake" : "প্রতি ট্রেডে Risk"}
+                </span>
+                <div className="flex rounded-[7px] bg-[var(--surface-2)] p-0.5 text-[11px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => update({ riskUnit: "pct" })}
+                    className={`no-focus-ring rounded-[5px] px-2 py-0.5 transition ${
+                      state.riskUnit === "pct"
+                        ? "bg-[var(--accent)] text-white"
+                        : "text-[var(--label-3)]"
+                    }`}
+                  >
+                    %
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => update({ riskUnit: "usd" })}
+                    className={`no-focus-ring rounded-[5px] px-2 py-0.5 transition ${
+                      state.riskUnit === "usd"
+                        ? "bg-[var(--accent)] text-white"
+                        : "text-[var(--label-3)]"
+                    }`}
+                  >
+                    $
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1">
+                {state.riskUnit === "usd" && (
+                  <span className="text-[15px] text-[var(--label-3)]">$</span>
+                )}
+                <input
+                  type="number"
+                  step="any"
+                  value={state.riskUnit === "pct" ? state.riskPct : state.riskUsd}
+                  onChange={(e) => {
+                    const n = Number(e.target.value);
+                    if (Number.isNaN(n)) return;
+                    if (state.riskUnit === "pct") {
+                      update({ riskPct: Math.min(25, Math.max(0.5, n)) });
+                    } else {
+                      update({ riskUsd: Math.min(state.startBalance, Math.max(0.5, n)) });
+                    }
+                  }}
+                  className="no-focus-ring w-20 bg-transparent text-right text-[16px] font-semibold text-[var(--label)] outline-none tabular"
+                />
+                {state.riskUnit === "pct" && (
+                  <span className="text-[15px] text-[var(--label-3)]">%</span>
+                )}
+              </div>
+            </div>
+
+            {state.mode === "binary" ? (
+              <RowInput
+                label="Broker Payout"
+                suffix="%"
+                value={state.payoutPct}
+                onChange={(v) => update({ payoutPct: Math.min(100, Math.max(50, v)) })}
+              />
+            ) : (
+              <RowInput
+                label="Risk:Reward"
+                prefix="1:"
+                value={state.rr}
+                onChange={(v) => update({ rr: Math.max(0.5, v) })}
+              />
+            )}
+
+            <div className="grouped-row gap-3">
+              <span className="text-[15px] font-medium">
+                {locale === "bn" ? "ট্রেড সাইজিং নিয়ম" : "Sizing Rule"}
+              </span>
+              <div className="flex rounded-[8px] bg-[var(--surface-2)] p-0.5 text-[12px] font-semibold">
+                <button
+                  type="button"
+                  onClick={() => update({ sizing: "dynamic_pct" })}
+                  className={`no-focus-ring rounded-[6px] px-2.5 py-1 transition ${
+                    state.sizing === "dynamic_pct"
+                      ? "bg-[var(--surface)] text-[var(--label)]"
+                      : "text-[var(--label-3)]"
+                  }`}
+                >
+                  Dynamic %
+                </button>
+                <button
+                  type="button"
+                  onClick={() => update({ sizing: "flat" })}
+                  className={`no-focus-ring rounded-[6px] px-2.5 py-1 transition ${
+                    state.sizing === "flat"
+                      ? "bg-[var(--surface)] text-[var(--label)]"
+                      : "text-[var(--label-3)]"
+                  }`}
+                >
+                  Flat
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Today's Trade Log */}
       {state.trades.length > 0 && (
@@ -631,5 +615,42 @@ export default function RiskPlanPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+function RowInput({
+  label,
+  value,
+  onChange,
+  prefix,
+  suffix,
+  disabled = false,
+}: {
+  label: string;
+  value: number;
+  onChange: (val: number) => void;
+  prefix?: string;
+  suffix?: string;
+  disabled?: boolean;
+}) {
+  return (
+    <label className="grouped-row gap-3">
+      <span className="text-[15px] font-medium text-[var(--label)]">{label}</span>
+      <div className="flex items-center gap-1">
+        {prefix && <span className="text-[15px] text-[var(--label-3)]">{prefix}</span>}
+        <input
+          type="number"
+          step="any"
+          disabled={disabled}
+          value={value}
+          onChange={(e) => {
+            const n = Number(e.target.value);
+            if (!Number.isNaN(n)) onChange(n);
+          }}
+          className="no-focus-ring w-24 bg-transparent text-right text-[16px] font-semibold text-[var(--label)] outline-none tabular disabled:opacity-45"
+        />
+        {suffix && <span className="text-[15px] text-[var(--label-3)]">{suffix}</span>}
+      </div>
+    </label>
   );
 }
