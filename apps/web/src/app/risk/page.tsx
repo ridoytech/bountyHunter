@@ -10,10 +10,12 @@ import {
   Undo2,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { NumberStepper } from "@/components/ui/number-stepper";
 import { useAppLocale } from "@/components/providers";
 
 type MarketMode = "binary" | "forex";
 type SizingMode = "dynamic_pct" | "flat";
+type RiskUnit = "pct" | "usd";
 
 interface SessionTrade {
   num: number;
@@ -28,12 +30,14 @@ interface SessionState {
   date: string;
   mode: MarketMode;
   sizing: SizingMode;
+  riskUnit: RiskUnit;
   startBalance: number;
   targetBalance: number;
   stopLossAmount: number;
   riskPct: number;
-  payoutPct: number; // Binary
-  rr: number; // Forex
+  riskUsd: number;
+  payoutPct: number;
+  rr: number;
   trades: SessionTrade[];
 }
 
@@ -64,10 +68,12 @@ export default function RiskPlanPage() {
     date: today.iso,
     mode: "binary",
     sizing: "dynamic_pct",
+    riskUnit: "pct",
     startBalance: 50,
     targetBalance: 60,
     stopLossAmount: 5,
     riskPct: 4,
+    riskUsd: 2,
     payoutPct: 85,
     rr: 2,
     trades: [],
@@ -77,9 +83,9 @@ export default function RiskPlanPage() {
     try {
       const raw = localStorage.getItem(SESSION_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as SessionState;
+        const parsed = JSON.parse(raw) as Partial<SessionState>;
         if (parsed.date === today.iso) {
-          setState(parsed);
+          setState((prev) => ({ ...prev, ...parsed }));
         }
       }
     } catch {
@@ -113,17 +119,31 @@ export default function RiskPlanPage() {
   const remainingToGoal = Math.max(0, state.targetBalance - currentBalance);
   const remainingLossBuffer = Math.max(0, currentBalance - stopFloor);
 
-  // Next suggested trade calculation
-  const suggestion = useMemo(() => {
-    const baseStake =
-      state.sizing === "dynamic_pct"
-        ? (currentBalance * state.riskPct) / 100
-        : (state.startBalance * state.riskPct) / 100;
+  // Effective risk % based on selected unit (% or direct $)
+  const effectivePct = useMemo(() => {
+    if (state.riskUnit === "pct") return state.riskPct;
+    return state.startBalance > 0
+      ? Number(((state.riskUsd / state.startBalance) * 100).toFixed(2))
+      : 4;
+  }, [state.riskUnit, state.riskPct, state.riskUsd, state.startBalance]);
 
-    // Never risk more than the remaining daily loss buffer
+  const suggestion = useMemo(() => {
+    let rawStake: number;
+    if (state.riskUnit === "usd") {
+      rawStake =
+        state.sizing === "dynamic_pct"
+          ? (currentBalance * effectivePct) / 100
+          : state.riskUsd;
+    } else {
+      rawStake =
+        state.sizing === "dynamic_pct"
+          ? (currentBalance * state.riskPct) / 100
+          : (state.startBalance * state.riskPct) / 100;
+    }
+
     const safeStake = Math.max(
       0.5,
-      Math.min(Number(baseStake.toFixed(2)), Number(remainingLossBuffer.toFixed(2))),
+      Math.min(Number(rawStake.toFixed(2)), Number(remainingLossBuffer.toFixed(2))),
     );
 
     const winProfit =
@@ -132,25 +152,25 @@ export default function RiskPlanPage() {
         : Number((safeStake * state.rr).toFixed(2));
 
     const lastTrade = state.trades[state.trades.length - 1];
-    let reasonBn = `নতুন সেশন: ব্যালেন্স $${currentBalance.toFixed(2)}-এর ${state.riskPct}% হিসেবে নিরাপদ ট্রেড।`;
-    let reasonEn = `Session start: ${state.riskPct}% of $${currentBalance.toFixed(2)} balance.`;
+    let reasonBn = `নতুন সেশন: ব্যালেন্স $${currentBalance.toFixed(2)} অনুযায়ী নিরাপদ ট্রেড $${safeStake.toFixed(2)}।`;
+    let reasonEn = `Session start: safe stake $${safeStake.toFixed(2)} for $${currentBalance.toFixed(2)} balance.`;
 
     if (lastTrade) {
       if (lastTrade.outcome === "win") {
         if (state.sizing === "dynamic_pct") {
           reasonBn = `আগের ট্রেডে +$${lastTrade.pnl.toFixed(2)} লাভ হয়েছে! নতুন ব্যালেন্স ($${currentBalance.toFixed(2)}) অনুযায়ী পরের ট্রেড $${safeStake.toFixed(2)}।`;
-          reasonEn = `Last trade won +$${lastTrade.pnl.toFixed(2)}. Scaled safely to ${state.riskPct}% of new balance ($${currentBalance.toFixed(2)}).`;
+          reasonEn = `Last trade won +$${lastTrade.pnl.toFixed(2)}. Scaled safely to $${safeStake.toFixed(2)} for $${currentBalance.toFixed(2)} balance.`;
         } else {
-          reasonBn = `আগের ট্রেডে লাভ হয়েছে। Flat স্টেক অনুযায়ী একই $${safeStake.toFixed(2)} নাও।`;
+          reasonBn = `আগের ট্রেডে লাভ হয়েছে। ফ্ল্যাট মোডে একই $${safeStake.toFixed(2)} নাও।`;
           reasonEn = `Last trade won. Keep flat stake at $${safeStake.toFixed(2)}.`;
         }
       } else {
         if (state.sizing === "dynamic_pct") {
-          reasonBn = `আগের ট্রেডে -$${Math.abs(lastTrade.pnl).toFixed(2)} লস হয়েছে। ব্যালেন্স বাঁচাতে পরের ট্রেড কমিয়ে $${safeStake.toFixed(2)} করা হলো (ডাবল করবে না)।`;
+          reasonBn = `আগের ট্রেডে -$${Math.abs(lastTrade.pnl).toFixed(2)} লস হয়েছে। ব্যালেন্স বাঁচাতে পরের ট্রেড কমিয়ে $${safeStake.toFixed(2)} করা হলো।`;
           reasonEn = `Last trade lost -$${Math.abs(lastTrade.pnl).toFixed(2)}. Reduced next stake to $${safeStake.toFixed(2)} to protect capital.`;
         } else {
-          reasonBn = `আগের ট্রেডে লস হয়েছে। মাথা ঠান্ডা রেখে একই ফ্ল্যাট $${safeStake.toFixed(2)} নাও।`;
-          reasonEn = `Last trade lost. Stay disciplined with flat stake $${safeStake.toFixed(2)}.`;
+          reasonBn = `আগের ট্রেডে লস হয়েছে। একই ফ্ল্যাট $${safeStake.toFixed(2)} নাও।`;
+          reasonEn = `Last trade lost. Stay disciplined with flat $${safeStake.toFixed(2)}.`;
         }
       }
     }
@@ -170,11 +190,14 @@ export default function RiskPlanPage() {
     };
   }, [
     currentBalance,
+    effectivePct,
     remainingLossBuffer,
     remainingToGoal,
     state.mode,
     state.payoutPct,
     state.riskPct,
+    state.riskUnit,
+    state.riskUsd,
     state.rr,
     state.sizing,
     state.startBalance,
@@ -184,10 +207,7 @@ export default function RiskPlanPage() {
   function recordOutcome(outcome: "win" | "loss") {
     if (sessionEnded) return;
     const stake = suggestion.stake;
-    const pnl =
-      outcome === "win"
-        ? suggestion.winProfit
-        : -Number(stake.toFixed(2));
+    const pnl = outcome === "win" ? suggestion.winProfit : -Number(stake.toFixed(2));
     const balanceAfter = Number((currentBalance + pnl).toFixed(2));
     const time = new Intl.DateTimeFormat("en-US", {
       timeZone: "Asia/Dhaka",
@@ -196,15 +216,19 @@ export default function RiskPlanPage() {
       hour12: true,
     }).format(new Date());
 
-    const entry: SessionTrade = {
-      num: state.trades.length + 1,
-      stake,
-      outcome,
-      pnl,
-      balanceAfter,
-      time,
-    };
-    update({ trades: [...state.trades, entry] });
+    update({
+      trades: [
+        ...state.trades,
+        {
+          num: state.trades.length + 1,
+          stake,
+          outcome,
+          pnl,
+          balanceAfter,
+          time,
+        },
+      ],
+    });
   }
 
   function undoLast() {
@@ -219,12 +243,14 @@ export default function RiskPlanPage() {
   const progressPct = useMemo(() => {
     const span = state.targetBalance - state.startBalance;
     if (span <= 0) return 0;
-    return Math.min(100, Math.max(0, Math.round(((currentBalance - state.startBalance) / span) * 100)));
+    return Math.min(
+      100,
+      Math.max(0, Math.round(((currentBalance - state.startBalance) / span) * 100)),
+    );
   }, [currentBalance, state.startBalance, state.targetBalance]);
 
   return (
     <div className="space-y-6">
-      {/* Header + Mode switcher */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[12px] font-semibold text-[var(--accent)] tabular">
@@ -237,7 +263,7 @@ export default function RiskPlanPage() {
           </h1>
           <p className="mt-1 text-[14px] text-[var(--label-2)]">
             {locale === "bn"
-              ? "প্রতিটি ট্রেডের পর Win/Loss চাপলে তোমার নতুন ব্যালেন্স অনুযায়ী পরের ট্রেড কত ডলারের হবে তা সাথে সাথে দেখাবে।"
+              ? "প্রতিটি ট্রেডের পর Win/Loss চাপলে নতুন ব্যালেন্স অনুযায়ী পরের ট্রেড কত ডলারের হবে তা সাথে সাথে দেখাবে।"
               : "Tap Win or Loss after each trade to get the exact next trade size based on your live balance."}
           </p>
         </div>
@@ -268,52 +294,139 @@ export default function RiskPlanPage() {
         </div>
       </div>
 
-      {/* Session Setup */}
+      {/* Session Setup with sleek NumberSteppers + % / $ Toggle */}
       <div className="grouped grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
-        <NumField
-          label="আজকের শুরুর Balance ($)"
-          value={state.startBalance}
-          onChange={(v) => update({ startBalance: Math.max(1, v) })}
-          disabled={state.trades.length > 0}
-        />
-        <NumField
-          label="আজকের Target Balance ($)"
-          value={state.targetBalance}
-          onChange={(v) => update({ targetBalance: Math.max(1, v) })}
-        />
-        <NumField
-          label="আজকে সর্বোচ্চ Loss Limit ($)"
-          value={state.stopLossAmount}
-          onChange={(v) => update({ stopLossAmount: Math.max(1, v) })}
-        />
-        <NumField
-          label={state.mode === "binary" ? "প্রতি ট্রেডে Stake (%)" : "প্রতি ট্রেডে Risk (%)"}
-          value={state.riskPct}
-          onChange={(v) => update({ riskPct: Math.min(25, Math.max(0.5, v)) })}
-        />
+        <div>
+          <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+            আজকের শুরুর Balance
+          </label>
+          <NumberStepper
+            value={state.startBalance}
+            onChange={(v) => update({ startBalance: v })}
+            step={5}
+            min={1}
+            prefix="$"
+            disabled={state.trades.length > 0}
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+            আজকের Target Balance
+          </label>
+          <NumberStepper
+            value={state.targetBalance}
+            onChange={(v) => update({ targetBalance: v })}
+            step={5}
+            min={1}
+            prefix="$"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+            আজকে সর্বোচ্চ Loss Limit
+          </label>
+          <NumberStepper
+            value={state.stopLossAmount}
+            onChange={(v) => update({ stopLossAmount: v })}
+            step={1}
+            min={1}
+            prefix="$"
+          />
+        </div>
+
+        {/* Stake / Risk with % OR Direct $ Toggle */}
+        <div>
+          <div className="mb-1.5 flex items-center justify-between">
+            <label className="text-[12px] text-[var(--label-2)]">
+              {state.mode === "binary" ? "প্রতি ট্রেডে Stake" : "প্রতি ট্রেডে Risk"}
+            </label>
+            <div className="flex rounded-[7px] bg-[var(--surface-2)] p-0.5 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => update({ riskUnit: "pct" })}
+                className={`no-focus-ring rounded-[5px] px-2 py-0.5 transition ${
+                  state.riskUnit === "pct"
+                    ? "bg-[var(--accent)] text-white"
+                    : "text-[var(--label-3)]"
+                }`}
+              >
+                %
+              </button>
+              <button
+                type="button"
+                onClick={() => update({ riskUnit: "usd" })}
+                className={`no-focus-ring rounded-[5px] px-2 py-0.5 transition ${
+                  state.riskUnit === "usd"
+                    ? "bg-[var(--accent)] text-white"
+                    : "text-[var(--label-3)]"
+                }`}
+              >
+                $
+              </button>
+            </div>
+          </div>
+          {state.riskUnit === "pct" ? (
+            <NumberStepper
+              value={state.riskPct}
+              onChange={(v) => update({ riskPct: v })}
+              step={0.5}
+              min={0.5}
+              max={25}
+              suffix="%"
+            />
+          ) : (
+            <NumberStepper
+              value={state.riskUsd}
+              onChange={(v) => update({ riskUsd: v })}
+              step={0.5}
+              min={0.5}
+              max={state.startBalance}
+              prefix="$"
+            />
+          )}
+        </div>
+
         {state.mode === "binary" ? (
-          <NumField
-            label="Broker Payout (%)"
-            value={state.payoutPct}
-            onChange={(v) => update({ payoutPct: Math.min(100, Math.max(50, v)) })}
-          />
+          <div>
+            <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+              Broker Payout
+            </label>
+            <NumberStepper
+              value={state.payoutPct}
+              onChange={(v) => update({ payoutPct: v })}
+              step={1}
+              min={50}
+              max={100}
+              suffix="%"
+            />
+          </div>
         ) : (
-          <NumField
-            label="Risk:Reward (1:X)"
-            value={state.rr}
-            onChange={(v) => update({ rr: Math.max(0.5, v) })}
-          />
+          <div>
+            <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+              Risk:Reward
+            </label>
+            <NumberStepper
+              value={state.rr}
+              onChange={(v) => update({ rr: v })}
+              step={0.5}
+              min={0.5}
+              max={10}
+              prefix="1:"
+            />
+          </div>
         )}
 
         <div>
           <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
             {locale === "bn" ? "ট্রেড সাইজিং নিয়ম" : "Sizing Rule"}
           </label>
-          <div className="grid grid-cols-2 gap-1 rounded-[12px] bg-[var(--surface-2)] p-1">
+          <div className="grid h-10 grid-cols-2 gap-1 rounded-[12px] bg-[var(--surface-2)] p-1">
             <button
               type="button"
               onClick={() => update({ sizing: "dynamic_pct" })}
-              className={`no-focus-ring h-8 rounded-[9px] text-[12px] font-semibold transition ${
+              className={`no-focus-ring rounded-[8px] text-[12px] font-semibold transition ${
                 state.sizing === "dynamic_pct"
                   ? "bg-[var(--surface)] text-[var(--label)]"
                   : "text-[var(--label-3)]"
@@ -324,7 +437,7 @@ export default function RiskPlanPage() {
             <button
               type="button"
               onClick={() => update({ sizing: "flat" })}
-              className={`no-focus-ring h-8 rounded-[9px] text-[12px] font-semibold transition ${
+              className={`no-focus-ring rounded-[8px] text-[12px] font-semibold transition ${
                 state.sizing === "flat"
                   ? "bg-[var(--surface)] text-[var(--label)]"
                   : "text-[var(--label-3)]"
@@ -517,32 +630,6 @@ export default function RiskPlanPage() {
           নিরাপদ নিয়ম: ডাইনামিক % মোডে লাভ হলে পরের ট্রেড একটু বাড়বে, আর লস হলে রিস্ক কমে যাবে যাতে ব্যালেন্স টিকে থাকে। কখনো হারলে ডাবল (Martingale) করবে না।
         </p>
       </div>
-    </div>
-  );
-}
-
-function NumField({
-  label,
-  value,
-  onChange,
-  disabled = false,
-}: {
-  label: string;
-  value: number;
-  onChange: (val: number) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <div>
-      <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">{label}</label>
-      <input
-        type="number"
-        step="any"
-        disabled={disabled}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className="input-field h-10 text-[14px] tabular disabled:opacity-50"
-      />
     </div>
   );
 }

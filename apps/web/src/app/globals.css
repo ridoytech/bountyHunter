@@ -250,6 +250,18 @@ html[lang="en"],
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+/* Remove ugly browser-default number spinners everywhere */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 :focus-visible:not(.no-focus-ring) {
   outline: 3px solid rgba(10, 132, 255, 0.4);
   outline-offset: 2px;
