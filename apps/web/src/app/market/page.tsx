@@ -3,6 +3,7 @@
 import { Activity, Info } from "lucide-react";
 import { useState } from "react";
 import { calculatePositionSize } from "@bounty/shared";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { useAppLocale } from "@/components/providers";
 
 const PAIRS = ["EURUSD", "GBPUSD", "USDJPY", "USDCHF", "AUDUSD", "XAUUSD", "DXY"] as const;
@@ -79,15 +80,15 @@ export default function MarketPage() {
           </div>
           <div>
             <label className="mb-1 block text-[12px] text-[var(--label-2)]">Multiplier</label>
-            <select
+            <CustomSelect
               value={multiplier}
-              onChange={(e) => setMultiplier(e.target.value)}
-              className="input-field h-10 text-[14px] tabular"
-            >
-              <option value="1">1.0 × ATR</option>
-              <option value="1.5">1.5 × ATR</option>
-              <option value="2">2.0 × ATR</option>
-            </select>
+              onChange={setMultiplier}
+              options={[
+                { value: "1", label: "1.0 × ATR" },
+                { value: "1.5", label: "1.5 × ATR" },
+                { value: "2", label: "2.0 × ATR" },
+              ]}
+            />
           </div>
           <div>
             <label className="mb-1 block text-[12px] text-[var(--label-2)]">Balance ($)</label>

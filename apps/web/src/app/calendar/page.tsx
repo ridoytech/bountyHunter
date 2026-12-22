@@ -2,6 +2,7 @@
 
 import { AlertTriangle, Calendar, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { useAppLocale } from "@/components/providers";
 
 interface NewsEvent {
@@ -153,15 +154,15 @@ export default function CalendarPage() {
                 className="input-field h-10 text-[13px] uppercase"
                 required
               />
-              <select
+              <CustomSelect
                 value={impact}
-                onChange={(e) => setImpact(e.target.value as "high" | "medium" | "low")}
-                className="input-field h-10 text-[13px]"
-              >
-                <option value="high">Red (High)</option>
-                <option value="medium">Orange (Med)</option>
-                <option value="low">Yellow (Low)</option>
-              </select>
+                onChange={(v) => setImpact(v as "high" | "medium" | "low")}
+                options={[
+                  { value: "high", label: "Red (High)", badgeColor: "#ef4444" },
+                  { value: "medium", label: "Orange (Med)", badgeColor: "#f59e0b" },
+                  { value: "low", label: "Yellow (Low)", badgeColor: "#64748b" },
+                ]}
+              />
             </div>
             <div className="flex gap-2">
               <input

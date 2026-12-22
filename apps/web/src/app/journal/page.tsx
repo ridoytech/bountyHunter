@@ -20,6 +20,7 @@ import {
   saveTrades,
   type JournalTrade,
 } from "@/lib/local-store";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { useAppLocale } from "@/components/providers";
 
 export default function JournalPage() {
@@ -251,30 +252,26 @@ export default function JournalPage() {
           />
         </div>
 
-        <select
+        <CustomSelect
           value={ruleFilter}
-          onChange={(e) =>
-            setRuleFilter(e.target.value as "all" | "followed" | "broken")
-          }
-          className="input-field h-10 w-auto text-[14px]"
-        >
-          <option value="all">{locale === "bn" ? "সব ট্রেড" : "All rules"}</option>
-          <option value="followed">{locale === "bn" ? "নিয়ম মানা" : "Rules followed"}</option>
-          <option value="broken">{locale === "bn" ? "নিয়ম ভাঙা" : "Rules broken"}</option>
-        </select>
+          onChange={(v) => setRuleFilter(v as "all" | "followed" | "broken")}
+          className="w-40"
+          options={[
+            { value: "all", label: locale === "bn" ? "সব ট্রেড" : "All rules" },
+            { value: "followed", label: locale === "bn" ? "নিয়ম মানা" : "Rules followed", badgeColor: "#22c55e" },
+            { value: "broken", label: locale === "bn" ? "নিয়ম ভাঙা" : "Rules broken", badgeColor: "#ef4444" },
+          ]}
+        />
 
-        <select
+        <CustomSelect
           value={tagFilter}
-          onChange={(e) => setTagFilter(e.target.value)}
-          className="input-field h-10 w-auto text-[14px]"
-        >
-          <option value="all">{locale === "bn" ? "সব ভুলের ট্যাগ" : "All tags"}</option>
-          {MISTAKE_TAGS.map((tag) => (
-            <option key={tag} value={tag}>
-              {tag}
-            </option>
-          ))}
-        </select>
+          onChange={setTagFilter}
+          className="w-44"
+          options={[
+            { value: "all", label: locale === "bn" ? "সব ভুলের ট্যাগ" : "All tags" },
+            ...MISTAKE_TAGS.map((tag) => ({ value: tag, label: tag, badgeColor: "#f59e0b" })),
+          ]}
+        />
       </div>
 
       {/* Trade list */}
@@ -530,17 +527,11 @@ export default function JournalPage() {
                   </div>
                   <div>
                     <label className="mb-1 block text-[12px] text-[var(--label-2)]">Platform</label>
-                    <select
+                    <CustomSelect
                       value={platform}
-                      onChange={(e) => setPlatform(e.target.value)}
-                      className="input-field h-10 text-[13px]"
-                    >
-                      {PLATFORM_OPTIONS.map((p) => (
-                        <option key={p} value={p}>
-                          {p}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setPlatform}
+                      options={PLATFORM_OPTIONS.map((p) => ({ value: p, label: p }))}
+                    />
                   </div>
                 </div>
 
@@ -616,17 +607,14 @@ export default function JournalPage() {
                   </div>
                   <div>
                     <label className="mb-1 block text-[12px] text-[var(--label-2)]">Mood</label>
-                    <select
+                    <CustomSelect
                       value={mood}
-                      onChange={(e) => setMood(e.target.value)}
-                      className="input-field h-10 text-[13px]"
-                    >
-                      {MOOD_OPTIONS.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {locale === "bn" ? m.bn : m.en}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setMood}
+                      options={MOOD_OPTIONS.map((m) => ({
+                        value: m.id,
+                        label: locale === "bn" ? m.bn : m.en,
+                      }))}
+                    />
                   </div>
                 </div>
 

@@ -9,19 +9,45 @@ import {
   type ReactNode,
 } from "react";
 import type { Locale } from "@bounty/shared";
+import {
+  loadSession,
+  saveSession,
+  type AuthSession,
+} from "@/lib/auth-store";
 
 interface AppContextValue {
   locale: Locale;
   setLocale: (locale: Locale) => void;
+  session: AuthSession | null;
+  authReady: boolean;
+  setSession: (s: AuthSession | null) => void;
+  refreshSession: () => void;
+  signOut: () => void;
 }
 
 const AppContext = createContext<AppContextValue>({
   locale: "bn",
   setLocale: () => undefined,
+  session: null,
+  authReady: false,
+  setSession: () => undefined,
+  refreshSession: () => undefined,
+  signOut: () => undefined,
 });
 
 export function useAppLocale() {
   return useContext(AppContext);
+}
+
+export function useAuth() {
+  const ctx = useContext(AppContext);
+  return {
+    session: ctx.session,
+    authReady: ctx.authReady,
+    setSession: ctx.setSession,
+    refreshSession: ctx.refreshSession,
+    signOut: ctx.signOut,
+  };
 }
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -34,6 +60,8 @@ export function Providers({ children }: { children: ReactNode }) {
       }),
   );
   const [locale, setLocaleState] = useState<Locale>("bn");
+  const [session, setSessionState] = useState<AuthSession | null>(null);
+  const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
     try {
@@ -45,6 +73,8 @@ export function Providers({ children }: { children: ReactNode }) {
     } catch {
       // ignore
     }
+    setSessionState(loadSession());
+    setAuthReady(true);
   }, []);
 
   function setLocale(next: Locale) {
@@ -57,9 +87,33 @@ export function Providers({ children }: { children: ReactNode }) {
     }
   }
 
+  function setSession(next: AuthSession | null) {
+    saveSession(next);
+    setSessionState(next);
+  }
+
+  function refreshSession() {
+    setSessionState(loadSession());
+  }
+
+  function signOut() {
+    saveSession(null);
+    setSessionState(null);
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
-      <AppContext.Provider value={{ locale, setLocale }}>
+      <AppContext.Provider
+        value={{
+          locale,
+          setLocale,
+          session,
+          authReady,
+          setSession,
+          refreshSession,
+          signOut,
+        }}
+      >
         {children}
       </AppContext.Provider>
     </QueryClientProvider>
