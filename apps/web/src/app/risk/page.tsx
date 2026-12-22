@@ -347,9 +347,10 @@ export default function RiskPlanPage() {
               onClick={() =>
                 update({ riskUnit: state.riskUnit === "pct" ? "usd" : "pct" })
               }
-              className="no-focus-ring text-[11px] font-medium text-[var(--accent)] hover:underline"
+              title={state.riskUnit === "pct" ? "Switch to $" : "Switch to %"}
+              className="no-focus-ring inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent)] transition hover:opacity-85 active:scale-95"
             >
-              {state.riskUnit === "pct" ? "$ দিয়ে লিখো" : "% দিয়ে লিখো"}
+              <span>{state.riskUnit === "pct" ? "% ⇄ $" : "$ ⇄ %"}</span>
             </button>
           </div>
           {state.riskUnit === "pct" ? (
