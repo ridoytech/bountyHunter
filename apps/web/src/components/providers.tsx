@@ -12,8 +12,10 @@ import type { Locale } from "@bounty/shared";
 import {
   loadSession,
   saveSession,
+  upsertOAuthUser,
   type AuthSession,
 } from "@/lib/auth-store";
+import { getSupabaseClient } from "@/lib/supabase";
 
 interface AppContextValue {
   locale: Locale;
@@ -73,8 +75,47 @@ export function Providers({ children }: { children: ReactNode }) {
     } catch {
       // ignore
     }
-    setSessionState(loadSession());
-    setAuthReady(true);
+
+    const initial = loadSession();
+    setSessionState(initial);
+
+    // Sync Supabase Google OAuth session when env vars are configured
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      setAuthReady(true);
+      return;
+    }
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        const sbUser = data.session?.user;
+        if (sbUser?.email) {
+          const fullName =
+            typeof sbUser.user_metadata?.full_name === "string"
+              ? sbUser.user_metadata.full_name
+              : sbUser.email.split("@")[0] ?? "Trader";
+          const synced = upsertOAuthUser(sbUser.id, sbUser.email, fullName);
+          setSessionState(synced);
+        }
+      })
+      .finally(() => setAuthReady(true));
+
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, sbSession) => {
+      const sbUser = sbSession?.user;
+      if (sbUser?.email) {
+        const fullName =
+          typeof sbUser.user_metadata?.full_name === "string"
+            ? sbUser.user_metadata.full_name
+            : sbUser.email.split("@")[0] ?? "Trader";
+        const synced = upsertOAuthUser(sbUser.id, sbUser.email, fullName);
+        setSessionState(synced);
+      }
+    });
+
+    return () => {
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   function setLocale(next: Locale) {
@@ -99,6 +140,10 @@ export function Providers({ children }: { children: ReactNode }) {
   function signOut() {
     saveSession(null);
     setSessionState(null);
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      void supabase.auth.signOut();
+    }
   }
 
   return (

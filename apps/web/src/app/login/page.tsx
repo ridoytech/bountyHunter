@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { loginLocal, signupLocal } from "@/lib/auth-store";
@@ -29,7 +30,7 @@ export default function LoginPage() {
         return;
       }
       setSession(res.session);
-      router.replace("/");
+      router.replace(res.session.role === "admin" ? "/admin" : "/");
     } else {
       const res = signupLocal(name, email, password);
       if (!res.ok) {
@@ -37,7 +38,7 @@ export default function LoginPage() {
         return;
       }
       setSession(res.session);
-      router.replace("/");
+      router.replace(res.session.role === "admin" ? "/admin" : "/");
     }
   }
 
@@ -253,9 +254,15 @@ export default function LoginPage() {
           </button>
         </div>
 
-        <p className="mt-5 text-center text-[11px] text-[#636366] tabular">
-          Admin: admin@bountyhunter.app · admin123
-        </p>
+        <div className="mt-5 flex flex-col items-center gap-1.5 text-center text-[11px] text-[#636366]">
+          <Link
+            href="/admin/login"
+            className="no-focus-ring font-medium text-[#8e8e93] hover:text-white hover:underline"
+          >
+            {locale === "bn" ? "Admin Panel-এ লগইন করো →" : "Sign in to Admin Panel →"}
+          </Link>
+          <span className="tabular">Admin: admin@bountyhunter.app · admin123</span>
+        </div>
       </div>
 
       {/* Subtle footer */}

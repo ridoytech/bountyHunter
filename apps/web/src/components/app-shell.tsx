@@ -149,15 +149,17 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  // Main login gate
+  const isAdminRoute = pathname.startsWith("/admin");
+
+  // Main login gate (User routes only; Admin manages its own gate)
   useEffect(() => {
     if (!authReady) return;
-    if (!session && pathname !== "/login") {
+    if (!session && pathname !== "/login" && !isAdminRoute) {
       router.replace("/login");
     }
-  }, [authReady, session, pathname, router]);
+  }, [authReady, session, pathname, isAdminRoute, router]);
 
-  if (pathname === "/login") {
+  if (pathname === "/login" || isAdminRoute) {
     return <main className="min-h-screen">{children}</main>;
   }
 

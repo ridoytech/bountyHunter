@@ -5,6 +5,7 @@ export interface AppUser {
   password: string;
   role: "admin" | "user";
   roadmapAllowed: boolean;
+  provider?: "local" | "google";
   createdAt: string;
 }
 
@@ -14,6 +15,7 @@ export interface AuthSession {
   name: string;
   role: "admin" | "user";
   roadmapAllowed: boolean;
+  provider?: "local" | "google";
 }
 
 const USERS_KEY = "bh-users-v1";
@@ -26,8 +28,16 @@ const DEFAULT_ADMIN: AppUser = {
   password: "admin123",
   role: "admin",
   roadmapAllowed: true,
+  provider: "local",
   createdAt: "2026-12-20",
 };
+
+function isConfiguredAdminEmail(email: string): boolean {
+  const clean = email.trim().toLowerCase();
+  const envAdmin = process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim().toLowerCase();
+  if (envAdmin && clean === envAdmin) return true;
+  return clean === DEFAULT_ADMIN.email;
+}
 
 export function loadUsers(): AppUser[] {
   if (typeof window === "undefined") return [DEFAULT_ADMIN];
@@ -59,7 +69,6 @@ export function loadSession(): AuthSession | null {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
     const sess = JSON.parse(raw) as AuthSession;
-    // Sync latest permissions from user list
     const user = loadUsers().find((u) => u.id === sess.userId);
     if (user) {
       return {
@@ -68,6 +77,7 @@ export function loadSession(): AuthSession | null {
         name: user.name,
         role: user.role,
         roadmapAllowed: user.role === "admin" ? true : user.roadmapAllowed,
+        provider: user.provider ?? sess.provider ?? "local",
       };
     }
     return sess;
@@ -88,11 +98,15 @@ export function saveSession(session: AuthSession | null): void {
 export function loginLocal(
   email: string,
   password: string,
+  requireAdmin = false,
 ): { ok: true; session: AuthSession } | { ok: false; error: string } {
   const cleanEmail = email.trim().toLowerCase();
   const user = loadUsers().find((u) => u.email.toLowerCase() === cleanEmail);
   if (!user || user.password !== password) {
     return { ok: false, error: "ইমেইল বা পাসওয়ার্ড ভুল হয়েছে।" };
+  }
+  if (requireAdmin && user.role !== "admin") {
+    return { ok: false, error: "এই একাউন্টটি Admin নয়। সাধারণ লগইন পেজ ব্যবহার করো।" };
   }
   const session: AuthSession = {
     userId: user.id,
@@ -100,6 +114,7 @@ export function loginLocal(
     name: user.name,
     role: user.role,
     roadmapAllowed: user.role === "admin" ? true : user.roadmapAllowed,
+    provider: user.provider ?? "local",
   };
   saveSession(session);
   return { ok: true, session };
@@ -120,8 +135,9 @@ export function signupLocal(
     name: name.trim() || cleanEmail.split("@")[0] || "Trader",
     email: cleanEmail,
     password,
-    role: "user",
-    roadmapAllowed: false, // Default restricted until Admin allows
+    role: isConfiguredAdminEmail(cleanEmail) ? "admin" : "user",
+    roadmapAllowed: isConfiguredAdminEmail(cleanEmail),
+    provider: "local",
     createdAt: new Date().toISOString().slice(0, 10),
   };
   saveUsers([...users, newUser]);
@@ -130,10 +146,61 @@ export function signupLocal(
     email: newUser.email,
     name: newUser.name,
     role: newUser.role,
-    roadmapAllowed: false,
+    roadmapAllowed: newUser.roadmapAllowed,
+    provider: "local",
   };
   saveSession(session);
   return { ok: true, session };
+}
+
+export function upsertOAuthUser(
+  id: string,
+  email: string,
+  name: string,
+): AuthSession {
+  const cleanEmail = email.trim().toLowerCase();
+  const users = loadUsers();
+  const existing = users.find((u) => u.email.toLowerCase() === cleanEmail);
+  if (existing) {
+    const updated: AppUser = {
+      ...existing,
+      name: existing.name || name,
+      provider: "google",
+    };
+    saveUsers(users.map((u) => (u.id === existing.id ? updated : u)));
+    const session: AuthSession = {
+      userId: updated.id,
+      email: updated.email,
+      name: updated.name,
+      role: updated.role,
+      roadmapAllowed: updated.role === "admin" ? true : updated.roadmapAllowed,
+      provider: "google",
+    };
+    saveSession(session);
+    return session;
+  }
+  const makeAdmin = isConfiguredAdminEmail(cleanEmail);
+  const newUser: AppUser = {
+    id: id || crypto.randomUUID(),
+    name: name || cleanEmail.split("@")[0] || "Trader",
+    email: cleanEmail,
+    password: "",
+    role: makeAdmin ? "admin" : "user",
+    roadmapAllowed: makeAdmin,
+    provider: "google",
+    createdAt: new Date().toISOString().slice(0, 10),
+  };
+  saveUsers([...users, newUser]);
+  const session: AuthSession = {
+    userId: newUser.id,
+    email: newUser.email,
+    name: newUser.name,
+    role: newUser.role,
+    roadmapAllowed: newUser.roadmapAllowed,
+    provider: "google",
+  };
+  saveSession(session);
+  return session;
 }
 
 export function toggleUserRoadmapAccess(userId: string): AppUser[] {
@@ -146,11 +213,45 @@ export function toggleUserRoadmapAccess(userId: string): AppUser[] {
   return users;
 }
 
+export function toggleUserRoleByAdmin(userId: string): AppUser[] {
+  const users = loadUsers().map((u) => {
+    if (u.id !== userId || u.id === DEFAULT_ADMIN.id) return u;
+    const nextRole: "admin" | "user" = u.role === "admin" ? "user" : "admin";
+    return {
+      ...u,
+      role: nextRole,
+      roadmapAllowed: nextRole === "admin" ? true : u.roadmapAllowed,
+    };
+  });
+  saveUsers(users);
+  return users;
+}
+
+export function deleteUserByAdmin(userId: string): AppUser[] {
+  const users = loadUsers().filter(
+    (u) => u.id !== userId && u.id !== DEFAULT_ADMIN.id,
+  );
+  saveUsers(users);
+  return users;
+}
+
+export function resetUserPasswordByAdmin(
+  userId: string,
+  newPassword: string,
+): AppUser[] {
+  const users = loadUsers().map((u) =>
+    u.id === userId ? { ...u, password: newPassword } : u,
+  );
+  saveUsers(users);
+  return users;
+}
+
 export function createUserByAdmin(
   name: string,
   email: string,
   password: string,
   roadmapAllowed: boolean,
+  role: "admin" | "user" = "user",
 ): AppUser[] {
   const users = loadUsers();
   const cleanEmail = email.trim().toLowerCase();
@@ -162,8 +263,9 @@ export function createUserByAdmin(
       name: name.trim() || cleanEmail.split("@")[0] || "Trader",
       email: cleanEmail,
       password,
-      role: "user",
-      roadmapAllowed,
+      role,
+      roadmapAllowed: role === "admin" ? true : roadmapAllowed,
+      provider: "local",
       createdAt: new Date().toISOString().slice(0, 10),
     },
   ];
