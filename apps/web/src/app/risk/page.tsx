@@ -1,440 +1,509 @@
 "use client";
 
-import { AlertTriangle, ShieldCheck, Target, TrendingUp } from "lucide-react";
-import { useMemo, useState } from "react";
-import { calculateBreakevenWinRate, calculateExpectancyR } from "@bounty/shared";
+import {
+  CheckCircle2,
+  PauseCircle,
+  RotateCcw,
+  ShieldCheck,
+  TrendingDown,
+  TrendingUp,
+  Undo2,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useAppLocale } from "@/components/providers";
 
-type MarketMode = "forex" | "binary";
+type MarketMode = "binary" | "forex";
+type SizingMode = "dynamic_pct" | "flat";
 
-interface MilestoneRow {
-  label: string;
-  balance: number;
-  riskPerTradeUsd: number;
-  estTrades: number;
-  estDays: number;
+interface SessionTrade {
+  num: number;
+  stake: number;
+  outcome: "win" | "loss";
+  pnl: number;
+  balanceAfter: number;
+  time: string;
+}
+
+interface SessionState {
+  date: string;
+  mode: MarketMode;
+  sizing: SizingMode;
+  startBalance: number;
+  targetBalance: number;
+  stopLossAmount: number;
+  riskPct: number;
+  payoutPct: number; // Binary
+  rr: number; // Forex
+  trades: SessionTrade[];
+}
+
+const SESSION_KEY = "bh-live-mm-session-v1";
+
+function getDhakaToday(): { iso: string; label: string } {
+  const now = new Date();
+  const iso = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Dhaka",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  const label = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Dhaka",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(now);
+  return { iso, label };
 }
 
 export default function RiskPlanPage() {
   const { locale } = useAppLocale();
-  const [mode, setMode] = useState<MarketMode>("forex");
+  const today = getDhakaToday();
 
-  // Shared inputs
-  const [balance, setBalance] = useState("50");
-  const [target, setTarget] = useState("500");
-  const [winsOutOf10, setWinsOutOf10] = useState("6");
-  const [riskPct, setRiskPct] = useState("2");
-  const [dailyLossLimitPct, setDailyLossLimitPct] = useState("4");
-  const [tradesPerDay, setTradesPerDay] = useState("2");
+  const [state, setState] = useState<SessionState>({
+    date: today.iso,
+    mode: "binary",
+    sizing: "dynamic_pct",
+    startBalance: 50,
+    targetBalance: 60,
+    stopLossAmount: 5,
+    riskPct: 4,
+    payoutPct: 85,
+    rr: 2,
+    trades: [],
+  });
 
-  // Forex-specific
-  const [rr, setRr] = useState("2");
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as SessionState;
+        if (parsed.date === today.iso) {
+          setState(parsed);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, [today.iso]);
 
-  // Binary-specific
-  const [payoutPct, setPayoutPct] = useState("85");
-  const [dailyProfitTargetPct, setDailyProfitTargetPct] = useState("10");
-
-  const forexCalc = useMemo(() => {
-    const startBal = Math.max(1, Number(balance) || 50);
-    const goalBal = Math.max(startBal + 1, Number(target) || 500);
-    const winPct = Math.min(95, Math.max(5, (Number(winsOutOf10) || 6) * 10));
-    const rrNum = Math.max(0.5, Number(rr) || 2);
-    const rPct = Math.min(20, Math.max(0.25, Number(riskPct) || 2));
-    const dLossPct = Math.min(50, Math.max(rPct, Number(dailyLossLimitPct) || 4));
-    const tpd = Math.min(20, Math.max(1, Math.round(Number(tradesPerDay) || 2)));
-
-    const expectancyR = calculateExpectancyR({
-      winRatePct: winPct,
-      avgWinR: rrNum,
-      avgLossR: 1,
+  function update(patch: Partial<SessionState>) {
+    setState((prev) => {
+      const next = { ...prev, ...patch };
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
     });
-    const breakevenWr = calculateBreakevenWinRate(rrNum);
-    const riskUsd = (startBal * rPct) / 100;
-    const maxSafeTradesPerDay = Math.max(1, Math.floor(dLossPct / rPct));
-    const expectedPctPerTrade = expectancyR * rPct;
+  }
 
-    const growthFactorPerTrade = 1 + expectedPctPerTrade / 100;
-    const tradesNeeded =
-      expectedPctPerTrade > 0
-        ? Math.ceil(Math.log(goalBal / startBal) / Math.log(growthFactorPerTrade))
-        : null;
-    const daysNeeded = tradesNeeded ? Math.ceil(tradesNeeded / tpd) : null;
+  const currentBalance = useMemo(() => {
+    if (state.trades.length === 0) return state.startBalance;
+    return state.trades[state.trades.length - 1]!.balanceAfter;
+  }, [state.startBalance, state.trades]);
 
-    const after5Losses = startBal * Math.pow(1 - rPct / 100, 5);
-    const after10Losses = startBal * Math.pow(1 - rPct / 100, 10);
+  const stopFloor = Math.max(0, state.startBalance - state.stopLossAmount);
+  const targetHit = currentBalance >= state.targetBalance;
+  const stopLossHit = currentBalance <= stopFloor;
+  const sessionEnded = targetHit || stopLossHit;
 
-    const ratios = [0.15, 0.35, 0.65, 1];
-    const milestones: MilestoneRow[] = ratios
-      .map((f, idx) => {
-        const mBal = Math.round(startBal + (goalBal - startBal) * f);
-        const mTrades =
-          expectedPctPerTrade > 0
-            ? Math.ceil(Math.log(mBal / startBal) / Math.log(growthFactorPerTrade))
-            : 0;
-        return {
-          label: f === 1 ? "Final Target" : `Step ${idx + 1}`,
-          balance: mBal,
-          riskPerTradeUsd: (mBal * rPct) / 100,
-          estTrades: mTrades,
-          estDays: Math.ceil(mTrades / tpd),
-        };
-      })
-      .filter((m) => m.balance > startBal);
+  const netPnl = currentBalance - state.startBalance;
+  const remainingToGoal = Math.max(0, state.targetBalance - currentBalance);
+  const remainingLossBuffer = Math.max(0, currentBalance - stopFloor);
 
-    return {
-      startBal,
-      goalBal,
-      winPct,
-      rrNum,
-      rPct,
-      dLossPct,
-      tpd,
-      expectancyR,
-      breakevenWr,
-      riskUsd,
-      maxSafeTradesPerDay,
-      tradesNeeded,
-      daysNeeded,
-      after5Losses,
-      after10Losses,
-      milestones,
-    };
-  }, [balance, target, winsOutOf10, rr, riskPct, dailyLossLimitPct, tradesPerDay]);
+  // Next suggested trade calculation
+  const suggestion = useMemo(() => {
+    const baseStake =
+      state.sizing === "dynamic_pct"
+        ? (currentBalance * state.riskPct) / 100
+        : (state.startBalance * state.riskPct) / 100;
 
-  const binaryCalc = useMemo(() => {
-    const startBal = Math.max(1, Number(balance) || 50);
-    const goalBal = Math.max(startBal + 1, Number(target) || 500);
-    const winProb = Math.min(0.95, Math.max(0.05, (Number(winsOutOf10) || 6) / 10));
-    const winPct = Math.round(winProb * 100);
-    const payout = Math.min(100, Math.max(50, Number(payoutPct) || 85));
-    const rPct = Math.min(20, Math.max(0.5, Number(riskPct) || 2));
-    const dLossPct = Math.min(50, Math.max(rPct, Number(dailyLossLimitPct) || 4));
-    const dProfitPct = Math.min(100, Math.max(rPct, Number(dailyProfitTargetPct) || 10));
-    const tpd = Math.min(30, Math.max(1, Math.round(Number(tradesPerDay) || 5)));
+    // Never risk more than the remaining daily loss buffer
+    const safeStake = Math.max(
+      0.5,
+      Math.min(Number(baseStake.toFixed(2)), Number(remainingLossBuffer.toFixed(2))),
+    );
 
-    // Binary breakeven WR = 100 / (100 + payout)
-    const breakevenWr = Number(((100 / (100 + payout)) * 100).toFixed(1));
-    const stakeUsd = (startBal * rPct) / 100;
-    const winProfitUsd = stakeUsd * (payout / 100);
-    const expectedPctPerTrade =
-      rPct * (winProb * (payout / 100) - (1 - winProb));
+    const winProfit =
+      state.mode === "binary"
+        ? Number((safeStake * (state.payoutPct / 100)).toFixed(2))
+        : Number((safeStake * state.rr).toFixed(2));
 
-    const maxLossesPerDay = Math.max(1, Math.floor(dLossPct / rPct));
-    const dailyStopLossUsd = (startBal * dLossPct) / 100;
-    const dailyTargetUsd = (startBal * dProfitPct) / 100;
+    const lastTrade = state.trades[state.trades.length - 1];
+    let reasonBn = `নতুন সেশন: ব্যালেন্স $${currentBalance.toFixed(2)}-এর ${state.riskPct}% হিসেবে নিরাপদ ট্রেড।`;
+    let reasonEn = `Session start: ${state.riskPct}% of $${currentBalance.toFixed(2)} balance.`;
 
-    const growthFactorPerTrade = 1 + expectedPctPerTrade / 100;
-    const tradesNeeded =
-      expectedPctPerTrade > 0
-        ? Math.ceil(Math.log(goalBal / startBal) / Math.log(growthFactorPerTrade))
-        : null;
-    const daysNeeded = tradesNeeded ? Math.ceil(tradesNeeded / tpd) : null;
+    if (lastTrade) {
+      if (lastTrade.outcome === "win") {
+        if (state.sizing === "dynamic_pct") {
+          reasonBn = `আগের ট্রেডে +$${lastTrade.pnl.toFixed(2)} লাভ হয়েছে! নতুন ব্যালেন্স ($${currentBalance.toFixed(2)}) অনুযায়ী পরের ট্রেড $${safeStake.toFixed(2)}।`;
+          reasonEn = `Last trade won +$${lastTrade.pnl.toFixed(2)}. Scaled safely to ${state.riskPct}% of new balance ($${currentBalance.toFixed(2)}).`;
+        } else {
+          reasonBn = `আগের ট্রেডে লাভ হয়েছে। Flat স্টেক অনুযায়ী একই $${safeStake.toFixed(2)} নাও।`;
+          reasonEn = `Last trade won. Keep flat stake at $${safeStake.toFixed(2)}.`;
+        }
+      } else {
+        if (state.sizing === "dynamic_pct") {
+          reasonBn = `আগের ট্রেডে -$${Math.abs(lastTrade.pnl).toFixed(2)} লস হয়েছে। ব্যালেন্স বাঁচাতে পরের ট্রেড কমিয়ে $${safeStake.toFixed(2)} করা হলো (ডাবল করবে না)।`;
+          reasonEn = `Last trade lost -$${Math.abs(lastTrade.pnl).toFixed(2)}. Reduced next stake to $${safeStake.toFixed(2)} to protect capital.`;
+        } else {
+          reasonBn = `আগের ট্রেডে লস হয়েছে। মাথা ঠান্ডা রেখে একই ফ্ল্যাট $${safeStake.toFixed(2)} নাও।`;
+          reasonEn = `Last trade lost. Stay disciplined with flat stake $${safeStake.toFixed(2)}.`;
+        }
+      }
+    }
 
-    const after5Losses = startBal * Math.pow(1 - rPct / 100, 5);
-    const after10Losses = startBal * Math.pow(1 - rPct / 100, 10);
-
-    const ratios = [0.15, 0.35, 0.65, 1];
-    const milestones: MilestoneRow[] = ratios
-      .map((f, idx) => {
-        const mBal = Math.round(startBal + (goalBal - startBal) * f);
-        const mTrades =
-          expectedPctPerTrade > 0
-            ? Math.ceil(Math.log(mBal / startBal) / Math.log(growthFactorPerTrade))
-            : 0;
-        return {
-          label: f === 1 ? "Final Target" : `Step ${idx + 1}`,
-          balance: mBal,
-          riskPerTradeUsd: (mBal * rPct) / 100,
-          estTrades: mTrades,
-          estDays: Math.ceil(mTrades / tpd),
-        };
-      })
-      .filter((m) => m.balance > startBal);
+    const estWinsNeeded =
+      winProfit > 0 ? Math.max(1, Math.ceil(remainingToGoal / winProfit)) : 0;
+    const lossesUntilStop =
+      safeStake > 0 ? Math.max(1, Math.floor(remainingLossBuffer / safeStake)) : 0;
 
     return {
-      startBal,
-      goalBal,
-      winPct,
-      payout,
-      rPct,
-      dLossPct,
-      dProfitPct,
-      tpd,
-      breakevenWr,
-      stakeUsd,
-      winProfitUsd,
-      expectedPctPerTrade,
-      maxLossesPerDay,
-      dailyStopLossUsd,
-      dailyTargetUsd,
-      tradesNeeded,
-      daysNeeded,
-      after5Losses,
-      after10Losses,
-      milestones,
+      stake: safeStake,
+      winProfit,
+      reasonBn,
+      reasonEn,
+      estWinsNeeded,
+      lossesUntilStop,
     };
   }, [
-    balance,
-    target,
-    winsOutOf10,
-    payoutPct,
-    riskPct,
-    dailyLossLimitPct,
-    dailyProfitTargetPct,
-    tradesPerDay,
+    currentBalance,
+    remainingLossBuffer,
+    remainingToGoal,
+    state.mode,
+    state.payoutPct,
+    state.riskPct,
+    state.rr,
+    state.sizing,
+    state.startBalance,
+    state.trades,
   ]);
 
-  const active = mode === "forex" ? forexCalc : binaryCalc;
-  const highRisk = active.rPct > 2;
-  const belowBreakeven =
-    mode === "binary"
-      ? binaryCalc.winPct <= binaryCalc.breakevenWr
-      : forexCalc.winPct <= forexCalc.breakevenWr;
+  function recordOutcome(outcome: "win" | "loss") {
+    if (sessionEnded) return;
+    const stake = suggestion.stake;
+    const pnl =
+      outcome === "win"
+        ? suggestion.winProfit
+        : -Number(stake.toFixed(2));
+    const balanceAfter = Number((currentBalance + pnl).toFixed(2));
+    const time = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Dhaka",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).format(new Date());
+
+    const entry: SessionTrade = {
+      num: state.trades.length + 1,
+      stake,
+      outcome,
+      pnl,
+      balanceAfter,
+      time,
+    };
+    update({ trades: [...state.trades, entry] });
+  }
+
+  function undoLast() {
+    if (state.trades.length === 0) return;
+    update({ trades: state.trades.slice(0, -1) });
+  }
+
+  function resetSession() {
+    update({ date: today.iso, trades: [] });
+  }
+
+  const progressPct = useMemo(() => {
+    const span = state.targetBalance - state.startBalance;
+    if (span <= 0) return 0;
+    return Math.min(100, Math.max(0, Math.round(((currentBalance - state.startBalance) / span) * 100)));
+  }, [currentBalance, state.startBalance, state.targetBalance]);
 
   return (
     <div className="space-y-6">
+      {/* Header + Mode switcher */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[12px] font-semibold text-[var(--accent)]">
-            <TrendingUp size={13} />
-            Money &amp; Risk Management
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[12px] font-semibold text-[var(--accent)] tabular">
+            {today.label} · Live Session Tracker
           </span>
-          <h1 className="mt-2 text-[30px] font-bold tracking-tight">
+          <h1 className="mt-2 text-[28px] font-bold tracking-tight md:text-[32px]">
             {locale === "bn"
-              ? "মানি ম্যানেজমেন্ট ও গ্রোথ প্ল্যান"
-              : "Money Management & Growth Plan"}
+              ? "আজকের ট্রেডিং মানি ম্যানেজমেন্ট"
+              : "Today's Session Money Management"}
           </h1>
           <p className="mt-1 text-[14px] text-[var(--label-2)]">
-            {mode === "forex"
-              ? locale === "bn"
-                ? "Forex: Risk:Reward ও % রিস্ক অনুযায়ী নিরাপদ ট্রেডিং প্ল্যান।"
-                : "Forex: Safe position risk, daily cap & compounding milestones."
-              : locale === "bn"
-                ? "Binary: Payout %, ফ্ল্যাট স্টেক ও Daily Stop-Win / Stop-Loss প্ল্যান।"
-                : "Binary: Payout %, flat stake sizing & daily stop-win/stop-loss plan."}
+            {locale === "bn"
+              ? "প্রতিটি ট্রেডের পর Win/Loss চাপলে তোমার নতুন ব্যালেন্স অনুযায়ী পরের ট্রেড কত ডলারের হবে তা সাথে সাথে দেখাবে।"
+              : "Tap Win or Loss after each trade to get the exact next trade size based on your live balance."}
           </p>
         </div>
 
-        {/* Clean 2-tab Apple segmented control */}
         <div className="flex rounded-[12px] bg-[var(--surface)] p-1">
           <button
             type="button"
-            onClick={() => setMode("forex")}
-            className={`no-focus-ring rounded-[9px] px-4 py-1.5 text-[13.5px] font-semibold transition ${
-              mode === "forex"
+            onClick={() => update({ mode: "binary" })}
+            className={`no-focus-ring rounded-[9px] px-4 py-1.5 text-[13px] font-semibold transition ${
+              state.mode === "binary"
                 ? "bg-[var(--accent)] text-white"
                 : "text-[var(--label-2)] hover:text-[var(--label)]"
             }`}
           >
-            Forex Plan
+            Binary
           </button>
           <button
             type="button"
-            onClick={() => setMode("binary")}
-            className={`no-focus-ring rounded-[9px] px-4 py-1.5 text-[13.5px] font-semibold transition ${
-              mode === "binary"
+            onClick={() => update({ mode: "forex" })}
+            className={`no-focus-ring rounded-[9px] px-4 py-1.5 text-[13px] font-semibold transition ${
+              state.mode === "forex"
                 ? "bg-[var(--accent)] text-white"
                 : "text-[var(--label-2)] hover:text-[var(--label)]"
             }`}
           >
-            Binary Plan
+            Forex
           </button>
         </div>
       </div>
 
-      {/* Inputs */}
-      <div className="grouped grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <NumField label="শুরুর Balance ($)" value={balance} onChange={setBalance} />
-        <NumField label="Target Balance ($)" value={target} onChange={setTarget} />
-        <NumField label="১০টার মধ্যে কয়টা win?" value={winsOutOf10} onChange={setWinsOutOf10} />
-        {mode === "forex" ? (
-          <NumField label="Risk:Reward (1:X)" value={rr} onChange={setRr} />
-        ) : (
-          <NumField label="Broker Payout (%)" value={payoutPct} onChange={setPayoutPct} />
-        )}
+      {/* Session Setup */}
+      <div className="grouped grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
         <NumField
-          label={mode === "forex" ? "Risk per trade (%)" : "Stake per trade (%)"}
-          value={riskPct}
-          onChange={setRiskPct}
+          label="আজকের শুরুর Balance ($)"
+          value={state.startBalance}
+          onChange={(v) => update({ startBalance: Math.max(1, v) })}
+          disabled={state.trades.length > 0}
         />
-        <NumField label="Daily stop-loss (%)" value={dailyLossLimitPct} onChange={setDailyLossLimitPct} />
-        {mode === "binary" && (
-          <NumField label="Daily profit target (%)" value={dailyProfitTargetPct} onChange={setDailyProfitTargetPct} />
+        <NumField
+          label="আজকের Target Balance ($)"
+          value={state.targetBalance}
+          onChange={(v) => update({ targetBalance: Math.max(1, v) })}
+        />
+        <NumField
+          label="আজকে সর্বোচ্চ Loss Limit ($)"
+          value={state.stopLossAmount}
+          onChange={(v) => update({ stopLossAmount: Math.max(1, v) })}
+        />
+        <NumField
+          label={state.mode === "binary" ? "প্রতি ট্রেডে Stake (%)" : "প্রতি ট্রেডে Risk (%)"}
+          value={state.riskPct}
+          onChange={(v) => update({ riskPct: Math.min(25, Math.max(0.5, v)) })}
+        />
+        {state.mode === "binary" ? (
+          <NumField
+            label="Broker Payout (%)"
+            value={state.payoutPct}
+            onChange={(v) => update({ payoutPct: Math.min(100, Math.max(50, v)) })}
+          />
+        ) : (
+          <NumField
+            label="Risk:Reward (1:X)"
+            value={state.rr}
+            onChange={(v) => update({ rr: Math.max(0.5, v) })}
+          />
         )}
-        <NumField label="দিনে ট্রেড সংখ্যা" value={tradesPerDay} onChange={setTradesPerDay} />
-      </div>
 
-      {highRisk && (
-        <div className="flex items-start gap-2.5 rounded-2xl bg-[var(--caution-soft)] px-4 py-3 text-[13px] text-[var(--caution)]">
-          <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-          <span>
-            প্রতি ট্রেডে {active.rPct}% রিস্ক বেশি। একাউন্ট নিরাপদ রাখতে ১%–২% (সর্বোচ্চ ৩%) ব্যবহার করা ভালো।
-          </span>
-        </div>
-      )}
-
-      {belowBreakeven && (
-        <div className="flex items-start gap-2.5 rounded-2xl bg-[var(--negative-soft)] px-4 py-3 text-[13px] text-[var(--negative)]">
-          <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-          <span>
-            {mode === "binary"
-              ? `${binaryCalc.payout}% payout-এ breakeven win rate হলো ${binaryCalc.breakevenWr}%। বর্তমান win rate (${binaryCalc.winPct}%) এর নিচে থাকায় আগে ডেমোতে accuracy বাড়াও।`
-              : `1:${forexCalc.rrNum} RR-এ breakeven win rate হলো ${forexCalc.breakevenWr}%। বর্তমান win rate এর নিচে থাকায় Expectancy নেগেটিভ।`}
-          </span>
-        </div>
-      )}
-
-      {/* Key Recommendation Cards */}
-      {mode === "forex" ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="grouped p-4">
-            <div className="text-[12px] text-[var(--label-3)]">প্রতি ট্রেডে নিরাপদ রিস্ক</div>
-            <div className="mt-1 text-[24px] font-bold tabular text-[var(--accent)]">
-              ${forexCalc.riskUsd.toFixed(2)}
-            </div>
-            <div className="text-[12px] text-[var(--label-2)] tabular">
-              {forexCalc.rPct}% of ${forexCalc.startBal}
-            </div>
-          </div>
-
-          <div className="grouped p-4">
-            <div className="text-[12px] text-[var(--label-3)]">দিনে সর্বোচ্চ নিরাপদ ট্রেড</div>
-            <div className="mt-1 text-[24px] font-bold tabular text-[var(--accent)]">
-              {forexCalc.maxSafeTradesPerDay}টি
-            </div>
-            <div className="text-[12px] text-[var(--label-2)] tabular">
-              Daily limit {forexCalc.dLossPct}% অনুযায়ী
-            </div>
-          </div>
-
-          <div className="grouped p-4">
-            <div className="text-[12px] text-[var(--label-3)]">Expectancy (প্রতি ট্রেড)</div>
-            <div
-              className={`mt-1 text-[24px] font-bold tabular ${
-                forexCalc.expectancyR >= 0 ? "text-[var(--positive)]" : "text-[var(--negative)]"
+        <div>
+          <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+            {locale === "bn" ? "ট্রেড সাইজিং নিয়ম" : "Sizing Rule"}
+          </label>
+          <div className="grid grid-cols-2 gap-1 rounded-[12px] bg-[var(--surface-2)] p-1">
+            <button
+              type="button"
+              onClick={() => update({ sizing: "dynamic_pct" })}
+              className={`no-focus-ring h-8 rounded-[9px] text-[12px] font-semibold transition ${
+                state.sizing === "dynamic_pct"
+                  ? "bg-[var(--surface)] text-[var(--label)]"
+                  : "text-[var(--label-3)]"
               }`}
             >
-              {forexCalc.expectancyR >= 0 ? `+${forexCalc.expectancyR}R` : `${forexCalc.expectancyR}R`}
-            </div>
-            <div className="text-[12px] text-[var(--label-2)] tabular">
-              BE win rate: {forexCalc.breakevenWr}%
-            </div>
-          </div>
-
-          <div className="grouped p-4">
-            <div className="text-[12px] text-[var(--label-3)]">লক্ষ্যে পৌঁছাতে আনুমানিক</div>
-            <div className="mt-1 text-[24px] font-bold tabular text-[var(--caution)]">
-              {forexCalc.daysNeeded ? `${forexCalc.daysNeeded} দিন` : "—"}
-            </div>
-            <div className="text-[12px] text-[var(--label-2)] tabular">
-              {forexCalc.tradesNeeded ? `~${forexCalc.tradesNeeded} ট্রেড` : "Expectancy negative"}
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <div className="grouped p-4">
-            <div className="text-[12px] text-[var(--label-3)]">প্রতি ট্রেডে Stake (Flat)</div>
-            <div className="mt-1 text-[24px] font-bold tabular text-[var(--accent)]">
-              ${binaryCalc.stakeUsd.toFixed(2)}
-            </div>
-            <div className="text-[12px] text-[var(--label-2)] tabular">
-              Win-এ লাভ +${binaryCalc.winProfitUsd.toFixed(2)} ({binaryCalc.payout}%)
-            </div>
-          </div>
-
-          <div className="grouped p-4">
-            <div className="text-[12px] text-[var(--label-3)]">Daily Stop-Loss / Target</div>
-            <div className="mt-1 text-[22px] font-bold tabular">
-              <span className="text-[var(--negative)]">-${binaryCalc.dailyStopLossUsd.toFixed(2)}</span>
-              {" / "}
-              <span className="text-[var(--positive)]">+${binaryCalc.dailyTargetUsd.toFixed(2)}</span>
-            </div>
-            <div className="text-[12px] text-[var(--label-2)] tabular">
-              টানা {binaryCalc.maxLossesPerDay} হারলে সেদিন বন্ধ
-            </div>
-          </div>
-
-          <div className="grouped p-4">
-            <div className="text-[12px] text-[var(--label-3)]">Breakeven Win Rate</div>
-            <div className="mt-1 text-[24px] font-bold tabular text-[var(--positive)]">
-              {binaryCalc.breakevenWr}%
-            </div>
-            <div className="text-[12px] text-[var(--label-2)] tabular">
-              তোমার Win Rate: {binaryCalc.winPct}%
-            </div>
-          </div>
-
-          <div className="grouped p-4">
-            <div className="text-[12px] text-[var(--label-3)]">লক্ষ্যে পৌঁছাতে আনুমানিক</div>
-            <div className="mt-1 text-[24px] font-bold tabular text-[var(--caution)]">
-              {binaryCalc.daysNeeded ? `${binaryCalc.daysNeeded} দিন` : "—"}
-            </div>
-            <div className="text-[12px] text-[var(--label-2)] tabular">
-              {binaryCalc.tradesNeeded ? `~${binaryCalc.tradesNeeded} ট্রেড (EV +${binaryCalc.expectedPctPerTrade.toFixed(2)}%)` : "EV negative"}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Survival & Discipline check */}
-      <div className="grouped flex flex-wrap items-center justify-between gap-4 p-5">
-        <div className="flex items-center gap-3">
-          <ShieldCheck size={22} className="shrink-0 text-[var(--positive)]" />
-          <div>
-            <div className="text-[15px] font-semibold">ব্যালেন্স সুরক্ষা পরীক্ষা</div>
-            <div className="text-[13px] text-[var(--label-2)]">
-              টানা ৫টি ট্রেড হারলে থাকবে{" "}
-              <strong className="tabular text-[var(--label)]">
-                ${active.after5Losses.toFixed(2)}
-              </strong>{" "}
-              · টানা ১০টি হারলে থাকবে{" "}
-              <strong className="tabular text-[var(--label)]">
-                ${active.after10Losses.toFixed(2)}
-              </strong>
-              {mode === "binary" && (
-                <span className="block mt-1 text-[var(--caution)]">
-                  নিয়ম: কখনো Martingale (হারলে ডাবল) করবে না — সবসময় ফ্ল্যাট স্টেক মেনে চলো।
-                </span>
-              )}
-            </div>
+              {locale === "bn" ? "ডাইনামিক %" : "Dynamic %"}
+            </button>
+            <button
+              type="button"
+              onClick={() => update({ sizing: "flat" })}
+              className={`no-focus-ring h-8 rounded-[9px] text-[12px] font-semibold transition ${
+                state.sizing === "flat"
+                  ? "bg-[var(--surface)] text-[var(--label)]"
+                  : "text-[var(--label-3)]"
+              }`}
+            >
+              {locale === "bn" ? "ফ্ল্যাট (Fixed)" : "Flat Fixed"}
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Milestones table */}
-      {active.milestones.length > 0 && active.tradesNeeded !== null && (
+      {/* Live Status Strip */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grouped p-4">
+          <div className="text-[12px] text-[var(--label-2)]">বর্তমান ব্যালেন্স</div>
+          <div className="mt-1 text-[24px] font-bold tabular">
+            ${currentBalance.toFixed(2)}
+          </div>
+          <div
+            className={`mt-0.5 text-[12px] font-semibold tabular ${
+              netPnl >= 0 ? "text-[var(--positive)]" : "text-[var(--negative)]"
+            }`}
+          >
+            {netPnl >= 0 ? `+$${netPnl.toFixed(2)}` : `-$${Math.abs(netPnl).toFixed(2)}`} আজ
+          </div>
+        </div>
+
+        <div className="grouped p-4">
+          <div className="text-[12px] text-[var(--label-2)]">আজকের টার্গেট</div>
+          <div className="mt-1 text-[24px] font-bold tabular text-[var(--positive)]">
+            ${state.targetBalance.toFixed(2)}
+          </div>
+          <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
+            বাকি ${remainingToGoal.toFixed(2)} (~{suggestion.estWinsNeeded} win)
+          </div>
+        </div>
+
+        <div className="grouped p-4">
+          <div className="text-[12px] text-[var(--label-2)]">Stop-Loss সীমা</div>
+          <div className="mt-1 text-[24px] font-bold tabular text-[var(--negative)]">
+            ${stopFloor.toFixed(2)}
+          </div>
+          <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
+            বাফার ${remainingLossBuffer.toFixed(2)} ({suggestion.lossesUntilStop} loss)
+          </div>
+        </div>
+
+        <div className="grouped p-4">
+          <div className="text-[12px] text-[var(--label-2)]">আজকের ট্রেড</div>
+          <div className="mt-1 text-[24px] font-bold tabular">{state.trades.length}</div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">
+            <div
+              className="h-full rounded-full bg-[var(--positive)] transition-all"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Target Hit / Stop-Loss Hit Banners OR Live Next Trade Assistant */}
+      {targetHit ? (
+        <div className="rounded-[20px] bg-[var(--positive-soft)] p-6 text-center">
+          <CheckCircle2 size={32} className="mx-auto mb-2 text-[var(--positive)]" />
+          <h2 className="text-[22px] font-bold text-[var(--positive)]">
+            আজকের টার্গেট (${state.targetBalance}) পূর্ণ হয়েছে!
+          </h2>
+          <p className="mt-1 text-[14px] text-[var(--label-2)]">
+            শৃঙ্খলা মেনে এখন চার্ট বন্ধ করো। বেশি লোভে ওভারট্রেডিং করবে না।
+          </p>
+          <button type="button" onClick={resetSession} className="btn-secondary mt-4">
+            <RotateCcw size={14} />
+            <span>নতুন সেশন শুরু করো</span>
+          </button>
+        </div>
+      ) : stopLossHit ? (
+        <div className="rounded-[20px] bg-[var(--negative-soft)] p-6 text-center">
+          <PauseCircle size={32} className="mx-auto mb-2 text-[var(--negative)]" />
+          <h2 className="text-[22px] font-bold text-[var(--negative)]">
+            আজকের Stop-Loss (${stopFloor.toFixed(2)}) ছুঁয়েছ — ট্রেডিং বন্ধ!
+          </h2>
+          <p className="mt-1 text-[14px] text-[var(--label-2)]">
+            একদিনে লস রিকভার করতে গিয়ে একাউন্ট জিরো করবে না। আজ বিশ্রাম নাও, আগামীকাল নতুনভাবে শুরু করো।
+          </p>
+          <button type="button" onClick={resetSession} className="btn-secondary mt-4">
+            <RotateCcw size={14} />
+            <span>রিসেট করো</span>
+          </button>
+        </div>
+      ) : (
+        <section className="grouped p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <div className="text-[12px] font-semibold uppercase tracking-wide text-[var(--accent)]">
+                Next Suggested Trade #{state.trades.length + 1}
+              </div>
+              <div className="mt-1 flex items-baseline gap-3">
+                <span className="text-[36px] font-bold tabular text-[var(--label)]">
+                  ${suggestion.stake.toFixed(2)}
+                </span>
+                <span className="text-[14px] text-[var(--positive)] tabular">
+                  Win: +${suggestion.winProfit.toFixed(2)}
+                </span>
+                <span className="text-[14px] text-[var(--negative)] tabular">
+                  Loss: -${suggestion.stake.toFixed(2)}
+                </span>
+              </div>
+              <p className="mt-1.5 text-[14px] text-[var(--label-2)]">
+                {locale === "bn" ? suggestion.reasonBn : suggestion.reasonEn}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => recordOutcome("win")}
+                className="no-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[var(--positive)] px-5 text-[14px] font-bold text-[#041b0b] transition active:scale-95"
+              >
+                <TrendingUp size={16} />
+                <span>Win (+${suggestion.winProfit.toFixed(2)})</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => recordOutcome("loss")}
+                className="no-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[var(--negative)] px-5 text-[14px] font-bold text-white transition active:scale-95"
+              >
+                <TrendingDown size={16} />
+                <span>Loss (-${suggestion.stake.toFixed(2)})</span>
+              </button>
+            </div>
+          </div>
+
+          {state.trades.length > 0 && (
+            <div className="mt-4 flex gap-2 border-t border-[var(--separator)] pt-4">
+              <button type="button" onClick={undoLast} className="btn-secondary">
+                <Undo2 size={14} />
+                <span>Undo last</span>
+              </button>
+              <button type="button" onClick={resetSession} className="btn-secondary">
+                <RotateCcw size={14} />
+                <span>Reset today</span>
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Today's Trade Log */}
+      {state.trades.length > 0 && (
         <div className="grouped overflow-x-auto">
-          <div className="flex items-center gap-2 border-b border-[var(--separator)] px-4 py-3 text-[14px] font-semibold">
-            <Target size={16} className="text-[var(--accent)]" />
-            <span>
-              {mode === "binary"
-                ? "ধাপে ধাপে লক্ষ্যমাত্রা (Binary Compounding)"
-                : "ধাপে ধাপে লক্ষ্যমাত্রা (Forex Compounding)"}
-            </span>
+          <div className="border-b border-[var(--separator)] px-4 py-3 text-[14px] font-semibold">
+            আজকের ট্রেড তালিকা ({today.label})
           </div>
           <table className="w-full min-w-[420px] text-left text-[13px] tabular">
             <thead>
               <tr className="text-[var(--label-3)]">
-                <th className="px-4 py-2.5 font-medium">ধাপ</th>
-                <th className="px-4 py-2.5 font-medium">ব্যালেন্স</th>
-                <th className="px-4 py-2.5 font-medium">
-                  {mode === "binary" ? "Stake ($)" : "প্রতি ট্রেডে রিস্ক ($)"}
-                </th>
-                <th className="px-4 py-2.5 font-medium">আনুমানিক ট্রেড</th>
-                <th className="px-4 py-2.5 font-medium">আনুমানিক দিন</th>
+                <th className="px-4 py-2.5 font-medium">#</th>
+                <th className="px-4 py-2.5 font-medium">সময়</th>
+                <th className="px-4 py-2.5 font-medium">Stake / Risk</th>
+                <th className="px-4 py-2.5 font-medium">ফলাফল</th>
+                <th className="px-4 py-2.5 font-medium">নতুন ব্যালেন্স</th>
               </tr>
             </thead>
             <tbody>
-              {active.milestones.map((m) => (
-                <tr key={m.label} className="border-t border-[var(--separator)]">
-                  <td className="px-4 py-3 font-medium">{m.label}</td>
-                  <td className="px-4 py-3 font-bold text-[var(--positive)]">
-                    ${m.balance}
+              {[...state.trades].reverse().map((tr) => (
+                <tr key={tr.num} className="border-t border-[var(--separator)]">
+                  <td className="px-4 py-3 font-medium">Trade #{tr.num}</td>
+                  <td className="px-4 py-3 text-[var(--label-2)]">{tr.time}</td>
+                  <td className="px-4 py-3">${tr.stake.toFixed(2)}</td>
+                  <td
+                    className={`px-4 py-3 font-bold ${
+                      tr.outcome === "win" ? "text-[var(--positive)]" : "text-[var(--negative)]"
+                    }`}
+                  >
+                    {tr.outcome === "win"
+                      ? `WIN (+$${tr.pnl.toFixed(2)})`
+                      : `LOSS (-$${Math.abs(tr.pnl).toFixed(2)})`}
                   </td>
-                  <td className="px-4 py-3">${m.riskPerTradeUsd.toFixed(2)}</td>
-                  <td className="px-4 py-3">~{m.estTrades}</td>
-                  <td className="px-4 py-3">~{m.estDays} দিন</td>
+                  <td className="px-4 py-3 font-bold">${tr.balanceAfter.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
@@ -442,9 +511,12 @@ export default function RiskPlanPage() {
         </div>
       )}
 
-      <p className="rounded-xl bg-[var(--surface)] px-4 py-3 text-[12px] text-[var(--label-3)]">
-        সতর্কতা: এটি শুধু গাণিতিক উদাহরণ (স্থির win rate ও {mode === "binary" ? "payout" : "RR"} ধরে নেওয়া হয়েছে)। বাস্তব বাজারে লাভ-ক্ষতি ওঠানামা করে এবং এটি কোনো নিশ্চিত লাভের প্রতিশ্রুতি বা আর্থিক পরামর্শ নয়।
-      </p>
+      <div className="grouped flex items-start gap-3 p-4 text-[12px] text-[var(--label-3)]">
+        <ShieldCheck size={17} className="mt-0.5 shrink-0 text-[var(--positive)]" />
+        <p>
+          নিরাপদ নিয়ম: ডাইনামিক % মোডে লাভ হলে পরের ট্রেড একটু বাড়বে, আর লস হলে রিস্ক কমে যাবে যাতে ব্যালেন্স টিকে থাকে। কখনো হারলে ডাবল (Martingale) করবে না।
+        </p>
+      </div>
     </div>
   );
 }
@@ -453,10 +525,12 @@ function NumField({
   label,
   value,
   onChange,
+  disabled = false,
 }: {
   label: string;
-  value: string;
-  onChange: (v: string) => void;
+  value: number;
+  onChange: (val: number) => void;
+  disabled?: boolean;
 }) {
   return (
     <div>
@@ -464,9 +538,10 @@ function NumField({
       <input
         type="number"
         step="any"
+        disabled={disabled}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="input-field h-10 text-[14px] tabular"
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="input-field h-10 text-[14px] tabular disabled:opacity-50"
       />
     </div>
   );
