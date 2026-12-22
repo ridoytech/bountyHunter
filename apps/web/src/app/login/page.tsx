@@ -63,137 +63,125 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--bg)] px-4 py-12">
-      {/* Quiet top-right language switcher */}
-      <button
-        type="button"
-        onClick={() => setLocale(locale === "bn" ? "en" : "bn")}
-        className="no-focus-ring fixed right-5 top-5 h-9 rounded-full bg-[var(--surface)] px-4 text-[13px] font-medium text-[var(--label-2)] transition hover:text-[var(--label)]"
-      >
-        {locale === "bn" ? "English" : "বাংলা"}
-      </button>
+    <div className="flex min-h-screen flex-col items-center justify-between bg-[#090a0c] px-4 py-8">
+      {/* Quiet top-right language toggle */}
+      <div className="flex w-full justify-end">
+        <button
+          type="button"
+          onClick={() => setLocale(locale === "bn" ? "en" : "bn")}
+          className="no-focus-ring h-8 rounded-full bg-[#1c1c1e] px-3.5 text-[12px] font-medium text-[var(--label-2)] transition hover:text-[var(--label)]"
+        >
+          {locale === "bn" ? "English" : "বাংলা"}
+        </button>
+      </div>
 
-      {/* Pure Apple HIG grouped card: #1C1C1E surface on #000000 bg, zero borders, zero glow */}
-      <div className="w-full max-w-[388px] rounded-[28px] bg-[var(--surface)] px-6 py-8 sm:px-8">
+      {/* Centered SuperMoc / Apple iOS Settings-style Login (NO outer wrapper card!) */}
+      <div className="w-full max-w-[348px]">
+        {/* Logo + Title + Subtitle */}
         <div className="mb-7 flex flex-col items-center text-center">
           <img
             src="/logo.jpg"
             alt="Bounty Hunter"
-            className="h-[68px] w-[68px] rounded-[18px] object-cover"
+            className="h-[72px] w-[72px] rounded-[18px] object-cover shadow-lg ring-1 ring-white/10"
           />
-          <h1 className="mt-4 text-[28px] font-bold leading-[34px] tracking-tight text-[var(--label)]">
-            {mode === "signin"
-              ? locale === "bn"
-                ? "Bounty Hunter"
-                : "Bounty Hunter"
-              : locale === "bn"
-                ? "নতুন একাউন্ট"
-                : "Create account"}
+          <h1 className="mt-4 text-[26px] font-bold leading-tight tracking-tight text-white">
+            Bounty Hunter
           </h1>
-          <p className="mt-1 text-[15px] text-[var(--label-2)]">
-            {mode === "signin"
-              ? locale === "bn"
-                ? "তোমার একাউন্টে সাইন ইন করো।"
-                : "Sign in to continue."
-              : locale === "bn"
-                ? "আবেগে নয়, নিয়মে trade করো।"
-                : "Trade by rules, not emotion."}
+          <p className="mt-1 text-[13px] text-[#8e8e93]">
+            {locale === "bn"
+              ? "Journal, Risk Management & Discipline"
+              : "Journal, Risk Management & Discipline"}
           </p>
         </div>
 
-        {/* Continue with Google (clean Apple pill) */}
-        <button
-          type="button"
-          onClick={handleGoogleLogin}
-          className="no-focus-ring flex h-[50px] w-full items-center justify-center gap-2.5 rounded-[12px] bg-[#f5f5f7] text-[16px] font-semibold text-[#1d1d1f] transition active:scale-[0.97]"
-        >
-          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-            <path
-              fill="#EA4335"
-              d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
-            />
-            <path
-              fill="#4285F4"
-              d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
-            />
-            <path
-              fill="#FBBC05"
-              d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
-            />
-            <path
-              fill="#34A853"
-              d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
-            />
-          </svg>
-          <span>
-            {locale === "bn" ? "Google দিয়ে চালিয়ে যাও" : "Continue with Google"}
-          </span>
-        </button>
-
-        <div className="my-5 flex items-center gap-3 text-[13px] text-[var(--label-3)]">
-          <span className="h-[0.5px] flex-1 bg-[var(--separator)]" />
-          <span>{locale === "bn" ? "অথবা" : "or"}</span>
-          <span className="h-[0.5px] flex-1 bg-[var(--separator)]" />
+        {/* Section label */}
+        <div className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-wide text-[#8e8e93]">
+          {mode === "signin"
+            ? locale === "bn"
+              ? "সাইন ইন"
+              : "SIGN IN"
+            : locale === "bn"
+              ? "রেজিস্টার"
+              : "REGISTER"}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          {mode === "signup" && (
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder={locale === "bn" ? "নাম" : "Name"}
-              className="no-focus-ring input-field h-[50px]"
-            />
-          )}
+        <form onSubmit={handleSubmit}>
+          {/* Apple iOS Inset Grouped Inline Form */}
+          <div className="overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#16171b]">
+            {mode === "signup" && (
+              <label className="flex h-[48px] items-center border-b border-white/[0.08] px-4">
+                <span className="w-[88px] shrink-0 text-[14px] font-semibold text-white">
+                  {locale === "bn" ? "নাম" : "Name"}
+                </span>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ridoy"
+                  className="no-focus-ring w-full bg-transparent text-[14px] text-white outline-none placeholder:text-[#636366]"
+                />
+              </label>
+            )}
 
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder={locale === "bn" ? "ইমেইল" : "Email"}
-            className="no-focus-ring input-field h-[50px]"
-          />
+            <label className="flex h-[48px] items-center border-b border-white/[0.08] px-4">
+              <span className="w-[88px] shrink-0 text-[14px] font-semibold text-white">
+                {locale === "bn" ? "ইমেইল" : "Email"}
+              </span>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="no-focus-ring w-full bg-transparent text-[14px] text-white outline-none placeholder:text-[#636366]"
+              />
+            </label>
 
-          <input
-            type="password"
-            required
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={locale === "bn" ? "পাসওয়ার্ড" : "Password"}
-            className="no-focus-ring input-field h-[50px]"
-          />
+            <label className="flex h-[48px] items-center px-4">
+              <span className="w-[88px] shrink-0 text-[14px] font-semibold text-white">
+                {locale === "bn" ? "পাসওয়ার্ড" : "Password"}
+              </span>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={locale === "bn" ? "প্রয়োজনীয়" : "Required"}
+                className="no-focus-ring w-full bg-transparent text-[14px] text-white outline-none placeholder:text-[#636366]"
+              />
+            </label>
+          </div>
 
           {error && (
-            <p className="rounded-[12px] bg-[var(--negative-soft)] px-3.5 py-2.5 text-[13px] text-[var(--negative)]">
+            <p className="mt-3 rounded-[10px] bg-[var(--negative-soft)] px-3 py-2 text-[12px] text-[var(--negative)]">
               {error}
             </p>
           )}
           {info && (
-            <p className="rounded-[12px] bg-[var(--caution-soft)] px-3.5 py-2.5 text-[13px] text-[var(--caution)]">
+            <p className="mt-3 rounded-[10px] bg-[var(--caution-soft)] px-3 py-2 text-[12px] text-[var(--caution)]">
               {info}
             </p>
           )}
 
+          {/* Full-width primary button right under the grouped list */}
           <button
             type="submit"
-            className="no-focus-ring btn-primary mt-2 h-[50px] w-full text-[17px]"
+            className="no-focus-ring mt-4 flex h-[48px] w-full items-center justify-center rounded-[12px] bg-[#0a84ff] text-[15px] font-semibold text-white transition hover:bg-[#409cff] active:scale-[0.985]"
           >
             {mode === "signin"
               ? locale === "bn"
-                ? "সাইন ইন"
-                : "Sign in"
+                ? "এগিয়ে যাও"
+                : "Continue"
               : locale === "bn"
                 ? "রেজিস্টার"
-                : "Register"}
+                : "Create account"}
           </button>
         </form>
 
-        {/* Bottom Login / Register link (no toggle) */}
-        <p className="mt-6 text-center text-[15px] text-[var(--label-2)]">
+        {/* Bottom Login / Register switch link (no toggle!) */}
+        <p className="mt-3.5 text-center text-[12.5px] text-[#8e8e93]">
           {mode === "signin" ? (
             <>
               {locale === "bn" ? "একাউন্ট নেই? " : "Don’t have an account? "}
@@ -204,7 +192,7 @@ export default function LoginPage() {
                   setError(null);
                   setInfo(null);
                 }}
-                className="no-focus-ring font-semibold text-[var(--accent)] hover:underline"
+                className="no-focus-ring font-semibold text-[#0a84ff] hover:underline"
               >
                 {locale === "bn" ? "রেজিস্টার" : "Register"}
               </button>
@@ -219,19 +207,61 @@ export default function LoginPage() {
                   setError(null);
                   setInfo(null);
                 }}
-                className="no-focus-ring font-semibold text-[var(--accent)] hover:underline"
+                className="no-focus-ring font-semibold text-[#0a84ff] hover:underline"
               >
                 {locale === "bn" ? "সাইন ইন" : "Sign in"}
               </button>
             </>
           )}
         </p>
+
+        {/* Thin divider with "or" */}
+        <div className="my-5 flex items-center gap-3 text-[11px] text-[#636366]">
+          <span className="h-[0.5px] flex-1 bg-white/10" />
+          <span>{locale === "bn" ? "অথবা" : "or"}</span>
+          <span className="h-[0.5px] flex-1 bg-white/10" />
+        </div>
+
+        {/* Clean compact Google button matching SuperMoc screenshot */}
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            className="no-focus-ring flex h-[44px] w-full max-w-[280px] items-center justify-center gap-2.5 rounded-[8px] bg-white px-4 text-[13.5px] font-medium text-[#1f1f1f] shadow-sm transition hover:bg-neutral-100 active:scale-[0.985]"
+          >
+            <svg width="17" height="17" viewBox="0 0 48 48" aria-hidden="true">
+              <path
+                fill="#EA4335"
+                d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"
+              />
+              <path
+                fill="#4285F4"
+                d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"
+              />
+              <path
+                fill="#34A853"
+                d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+              />
+            </svg>
+            <span>
+              {locale === "bn" ? "Google দিয়ে চালিয়ে যাও" : "Continue with Google"}
+            </span>
+          </button>
+        </div>
+
+        <p className="mt-5 text-center text-[11px] text-[#636366] tabular">
+          Admin: admin@bountyhunter.app · admin123
+        </p>
       </div>
 
-      {/* Quiet footnote outside card */}
-      <p className="mt-6 text-center text-[12px] text-[var(--label-3)] tabular">
-        Admin: admin@bountyhunter.app · admin123
-      </p>
+      {/* Subtle footer */}
+      <footer className="text-center text-[11px] text-[#636366]">
+        Bounty Hunter · Educational Forex Tracker
+      </footer>
     </div>
   );
 }
