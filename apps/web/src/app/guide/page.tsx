@@ -29,7 +29,7 @@ const DAILY_STEPS = [
 
 const PAGES = [
   { name: "Today", href: "/", when: "প্রতিদিন", desc: "আজকের পাঠ, অনুশীলন, সেশন ঘড়ি ও রাতের check-in।" },
-  { name: "Money Plan ($50→$500)", href: "/risk", when: "ট্রেডের আগে", desc: "তোমার ব্যালেন্স, win rate ও লক্ষ্য অনুযায়ী নিরাপদ রিস্ক ও দৈনিক ট্রেড সীমা বের করে।" },
+  { name: "Money Management", href: "/risk", when: "ট্রেডের আগে", desc: "তোমার ব্যালেন্স, win rate ও লক্ষ্য অনুযায়ী নিরাপদ রিস্ক ও দৈনিক ট্রেড সীমা বের করে।" },
   { name: "Calculators", href: "/tools", when: "যেকোনো সময়", desc: "Position size, Margin, RR, Breakeven win rate, Expectancy ও Drawdown হিসাব।" },
   { name: "Journal", href: "/journal", when: "সপ্তাহ ৬+", desc: "সব ডেমো ট্রেড, চেকলিস্ট, ভুলের ট্যাগ ও CSV এক্সপোর্ট।" },
   { name: "Insights", href: "/insights", when: "২০+ ট্রেড হলে", desc: "Equity Curve, Win Rate, Monte Carlo ও ভুলের হিটম্যাপ।" },

@@ -60,7 +60,7 @@ const SIDEBAR_GROUPS: NavGroup[] = [
     titleBn: "ট্রেডিং",
     titleEn: "Trading",
     items: [
-      { href: "/risk", labelBn: "Money Plan ($50→$500)", labelEn: "Money Plan ($50→$500)", icon: TrendingUp },
+      { href: "/risk", labelBn: "মানি ম্যানেজমেন্ট", labelEn: "Money Management", icon: TrendingUp },
       { href: "/journal", labelBn: "Journal", labelEn: "Journal", icon: BookOpen },
       { href: "/tools", labelBn: "Calculators", labelEn: "Calculators", icon: Wrench },
       { href: "/insights", labelBn: "Insights & Charts", labelEn: "Insights & Charts", icon: BarChart3 },
@@ -96,7 +96,7 @@ function getPageTitle(pathname: string): string {
   if (pathname === "/") return "Today · Trading Command Center";
   if (pathname.startsWith("/guide")) return "Guide · কীভাবে ব্যবহার করবে";
   if (pathname.startsWith("/roadmap")) return "20-Week Roadmap";
-  if (pathname.startsWith("/risk")) return "Money & Risk Plan ($50→$500)";
+  if (pathname.startsWith("/risk")) return "Money Management & Growth Plan";
   if (pathname.startsWith("/journal")) return "Trading Journal";
   if (pathname.startsWith("/tools")) return "Calculators & Tools";
   if (pathname.startsWith("/insights")) return "Insights & Backtest";

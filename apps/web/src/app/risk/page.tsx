@@ -105,8 +105,8 @@ export default function RiskPlanPage() {
         </span>
         <h1 className="mt-2 text-[30px] font-bold tracking-tight">
           {locale === "bn"
-            ? `$${calc.startBal} → $${calc.goalBal} মানি ম্যানেজমেন্ট প্ল্যান`
-            : `$${calc.startBal} → $${calc.goalBal} Money Plan`}
+            ? "মানি ম্যানেজমেন্ট ও গ্রোথ প্ল্যান"
+            : "Money Management & Growth Plan"}
         </h1>
         <p className="mt-1 text-[14px] text-[var(--label-2)]">
           {locale === "bn"
