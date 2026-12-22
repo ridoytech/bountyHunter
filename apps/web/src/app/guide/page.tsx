@@ -9,7 +9,7 @@ const DAILY_STEPS = [
     title: "Today পেজ খোলো",
     desc: "আজকের পাঠ পড়ো, অনুশীলন করো, নিজের নোট লেখো, তারপর 'Mark day done' চাপো।",
     href: "/",
-    color: "#10b981",
+    color: "var(--accent)",
   },
   {
     step: "২",
@@ -67,7 +67,7 @@ export default function GuidePage() {
             className="grouped block p-5 transition hover:border-[var(--accent)]/40"
           >
             <div
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-[15px] font-bold text-[#03150e]"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-[15px] font-bold text-white"
               style={{ background: s.color }}
             >
               {s.step}

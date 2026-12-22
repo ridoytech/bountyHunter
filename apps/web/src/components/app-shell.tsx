@@ -178,37 +178,35 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen" lang={locale}>
       {/* Desktop FIXED sidebar */}
       <aside className="glass hidden md:fixed md:inset-y-0 md:left-0 md:z-40 md:flex md:w-64 md:flex-col md:border-r md:px-3.5 md:py-4">
-        <Link href="/" className="mb-4 flex items-center gap-3 px-2">
+        <Link href="/" className="mb-5 flex items-center gap-3 px-2">
           <img
             src="/logo.jpg"
             alt="Bounty Hunter"
-            className="h-9 w-9 rounded-xl object-cover ring-1 ring-[var(--accent)]/40"
+            className="h-9 w-9 rounded-[10px] object-cover"
           />
           <div>
-            <div className="text-[15px] font-bold tracking-tight text-[var(--label)]">
+            <div className="text-[16px] font-semibold tracking-tight text-[var(--label)]">
               {t.brand}
             </div>
-            <div className="text-[11px] font-medium text-[var(--accent)]">
-              Trading Tracker OS
-            </div>
+            <div className="text-[12px] text-[var(--label-3)]">{t.brandSub}</div>
           </div>
         </Link>
 
         <button
           type="button"
           onClick={() => setCmdOpen(true)}
-          className="mb-4 flex h-9 w-full items-center justify-between rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] px-3 text-[12px] text-[var(--label-2)] transition hover:border-[var(--accent)]/40 hover:text-[var(--label)]"
+          className="no-focus-ring mb-5 flex h-9 w-full items-center justify-between rounded-[10px] bg-[var(--surface-2)] px-3 text-[13px] text-[var(--label-3)] transition hover:text-[var(--label)]"
         >
           <span className="flex items-center gap-2">
             <Search size={14} />
             {locale === "bn" ? "খোঁজো..." : "Search..."}
           </span>
-          <kbd className="rounded bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--label-3)]">
+          <kbd className="rounded bg-[var(--surface)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--label-3)]">
             ⌘K
           </kbd>
         </button>
 
-        <nav className="flex flex-1 flex-col gap-4 overflow-y-auto pr-0.5" aria-label="Primary">
+        <nav className="flex flex-1 flex-col gap-5 overflow-y-auto pr-0.5" aria-label="Primary">
           {SIDEBAR_GROUPS.map((group) => {
             const visibleItems = group.items.filter((item) => {
               if (item.adminOnly && session.role !== "admin") return false;
@@ -218,7 +216,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             if (visibleItems.length === 0) return null;
             return (
               <div key={group.titleEn}>
-                <div className="mb-1.5 px-2.5 text-[10px] font-bold uppercase tracking-wider text-[var(--label-3)]">
+                <div className="mb-1.5 px-2.5 text-[12px] font-medium text-[var(--label-3)]">
                   {locale === "bn" ? group.titleBn : group.titleEn}
                 </div>
                 <div className="flex flex-col gap-0.5">

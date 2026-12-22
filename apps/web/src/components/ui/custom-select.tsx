@@ -49,7 +49,7 @@ export function CustomSelect({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] px-3.5 text-left text-[14px] text-[var(--label)] transition hover:border-[var(--accent)]/50 focus:border-[var(--accent)]"
+        className="no-focus-ring flex h-11 w-full items-center justify-between gap-2 rounded-[12px] bg-[var(--surface-2)] px-3.5 text-left text-[15px] text-[var(--label)] transition active:opacity-85"
         aria-haspopup="listbox"
         aria-expanded={open}
       >
@@ -63,7 +63,7 @@ export function CustomSelect({
           <span className="truncate">{selected?.label ?? placeholder}</span>
         </span>
         <ChevronDown
-          size={15}
+          size={16}
           className={`shrink-0 text-[var(--label-3)] transition-transform ${
             open ? "rotate-180 text-[var(--accent)]" : ""
           }`}
@@ -73,7 +73,7 @@ export function CustomSelect({
       {open && (
         <ul
           role="listbox"
-          className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-y-auto rounded-xl border border-[var(--separator)] bg-[#131822] p-1 shadow-2xl"
+          className="glass absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-y-auto rounded-[16px] border border-[var(--separator)] p-1.5"
         >
           {options.map((opt) => {
             const active = opt.value === value;
@@ -87,10 +87,10 @@ export function CustomSelect({
                     onChange(opt.value);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-[13px] font-medium transition ${
+                  className={`no-focus-ring flex w-full items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-left text-[14px] font-medium transition ${
                     active
                       ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                      : "text-[var(--label)] hover:bg-white/6"
+                      : "text-[var(--label)] hover:bg-[var(--surface-2)]"
                   }`}
                 >
                   <span className="flex items-center gap-2 truncate">
@@ -102,7 +102,7 @@ export function CustomSelect({
                     )}
                     <span className="truncate">{opt.label}</span>
                   </span>
-                  {active && <Check size={14} className="shrink-0" />}
+                  {active && <Check size={15} className="shrink-0" />}
                 </button>
               </li>
             );

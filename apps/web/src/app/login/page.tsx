@@ -48,8 +48,8 @@ export default function LoginPage() {
     if (!supabase) {
       setInfo(
         locale === "bn"
-          ? "Google লগইন চালু করতে Vercel-এ Supabase env vars (NEXT_PUBLIC_SUPABASE_URL ও ANON_KEY) যোগ করতে হবে।"
-          : "Configure Supabase env vars (NEXT_PUBLIC_SUPABASE_URL & ANON_KEY) on Vercel to enable Google OAuth.",
+          ? "Google লগইন চালু করতে Vercel-এ Supabase env vars যোগ করতে হবে।"
+          : "Add Supabase env vars on Vercel to enable Google Sign-In.",
       );
       return;
     }
@@ -63,51 +63,49 @@ export default function LoginPage() {
   }
 
   return (
-    <div
-      className="relative flex min-h-screen flex-col items-center justify-center px-4 py-12"
-      style={{
-        background:
-          "radial-gradient(circle at 18% 18%, rgba(16, 185, 129, 0.16), transparent 44%), radial-gradient(circle at 82% 84%, rgba(239, 68, 68, 0.12), transparent 42%), #07090d",
-      }}
-    >
-      {/* Minimal top-right language switcher */}
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--bg)] px-4 py-12">
+      {/* Quiet top-right language switcher */}
       <button
         type="button"
         onClick={() => setLocale(locale === "bn" ? "en" : "bn")}
-        className="no-focus-ring fixed right-5 top-5 h-9 rounded-full border border-white/10 bg-white/[0.06] px-4 text-[12px] font-medium text-[var(--label)] backdrop-blur-xl transition hover:bg-white/[0.1]"
+        className="no-focus-ring fixed right-5 top-5 h-9 rounded-full bg-[var(--surface)] px-4 text-[13px] font-medium text-[var(--label-2)] transition hover:text-[var(--label)]"
       >
         {locale === "bn" ? "English" : "বাংলা"}
       </button>
 
-      {/* Apple-style frosted glass card */}
-      <div className="w-full max-w-[390px] rounded-[28px] border border-white/10 bg-[#0e1218]/78 p-7 shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-8">
+      {/* Pure Apple HIG grouped card: #1C1C1E surface on #000000 bg, zero borders, zero glow */}
+      <div className="w-full max-w-[388px] rounded-[28px] bg-[var(--surface)] px-6 py-8 sm:px-8">
         <div className="mb-7 flex flex-col items-center text-center">
           <img
             src="/logo.jpg"
             alt="Bounty Hunter"
-            className="h-[72px] w-[72px] rounded-[20px] object-cover shadow-lg ring-1 ring-white/15"
+            className="h-[68px] w-[68px] rounded-[18px] object-cover"
           />
-          <h1 className="mt-4 text-[25px] font-bold tracking-tight text-white">
+          <h1 className="mt-4 text-[28px] font-bold leading-[34px] tracking-tight text-[var(--label)]">
             {mode === "signin"
               ? locale === "bn"
-                ? "Bounty Hunter-এ লগইন"
-                : "Sign in to Bounty Hunter"
+                ? "Bounty Hunter"
+                : "Bounty Hunter"
               : locale === "bn"
-                ? "নতুন একাউন্ট খোলো"
-                : "Create your account"}
+                ? "নতুন একাউন্ট"
+                : "Create account"}
           </h1>
-          <p className="mt-1 text-[13px] text-[var(--label-2)]">
-            {locale === "bn"
-              ? "আবেগে নয়, নিয়মে trade করো।"
-              : "Trade by rules, not emotion."}
+          <p className="mt-1 text-[15px] text-[var(--label-2)]">
+            {mode === "signin"
+              ? locale === "bn"
+                ? "তোমার একাউন্টে সাইন ইন করো।"
+                : "Sign in to continue."
+              : locale === "bn"
+                ? "আবেগে নয়, নিয়মে trade করো।"
+                : "Trade by rules, not emotion."}
           </p>
         </div>
 
-        {/* Continue with Google (Apple clean white pill button) */}
+        {/* Continue with Google (clean Apple pill) */}
         <button
           type="button"
           onClick={handleGoogleLogin}
-          className="no-focus-ring flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-white text-[14px] font-semibold text-[#111318] transition hover:bg-white/92 active:scale-[0.985]"
+          className="no-focus-ring flex h-[50px] w-full items-center justify-center gap-2.5 rounded-[12px] bg-[#f5f5f7] text-[16px] font-semibold text-[#1d1d1f] transition active:scale-[0.97]"
         >
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
             <path
@@ -132,22 +130,21 @@ export default function LoginPage() {
           </span>
         </button>
 
-        {/* Soft divider */}
-        <div className="my-5 flex items-center gap-3 text-[11px] text-[var(--label-3)]">
-          <span className="h-px flex-1 bg-white/10" />
+        <div className="my-5 flex items-center gap-3 text-[13px] text-[var(--label-3)]">
+          <span className="h-[0.5px] flex-1 bg-[var(--separator)]" />
           <span>{locale === "bn" ? "অথবা" : "or"}</span>
-          <span className="h-px flex-1 bg-white/10" />
+          <span className="h-[0.5px] flex-1 bg-[var(--separator)]" />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        <form onSubmit={handleSubmit} className="space-y-3">
           {mode === "signup" && (
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={locale === "bn" ? "তোমার নাম" : "Full name"}
-              className="no-focus-ring h-12 w-full rounded-2xl border border-white/10 bg-white/[0.05] px-4 text-[15px] text-white outline-none transition placeholder:text-[var(--label-3)] focus:border-white/30 focus:bg-white/[0.08]"
+              placeholder={locale === "bn" ? "নাম" : "Name"}
+              className="no-focus-ring input-field h-[50px]"
             />
           )}
 
@@ -156,8 +153,8 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder={locale === "bn" ? "ইমেইল" : "Email address"}
-            className="no-focus-ring h-12 w-full rounded-2xl border border-white/10 bg-white/[0.05] px-4 text-[15px] text-white outline-none transition placeholder:text-[var(--label-3)] focus:border-white/30 focus:bg-white/[0.08]"
+            placeholder={locale === "bn" ? "ইমেইল" : "Email"}
+            className="no-focus-ring input-field h-[50px]"
           />
 
           <input
@@ -167,39 +164,39 @@ export default function LoginPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder={locale === "bn" ? "পাসওয়ার্ড" : "Password"}
-            className="no-focus-ring h-12 w-full rounded-2xl border border-white/10 bg-white/[0.05] px-4 text-[15px] text-white outline-none transition placeholder:text-[var(--label-3)] focus:border-white/30 focus:bg-white/[0.08]"
+            className="no-focus-ring input-field h-[50px]"
           />
 
           {error && (
-            <p className="rounded-xl bg-[var(--negative-soft)] px-3.5 py-2.5 text-[13px] text-[var(--negative)]">
+            <p className="rounded-[12px] bg-[var(--negative-soft)] px-3.5 py-2.5 text-[13px] text-[var(--negative)]">
               {error}
             </p>
           )}
           {info && (
-            <p className="rounded-xl bg-[var(--caution-soft)] px-3.5 py-2.5 text-[12px] text-[var(--caution)]">
+            <p className="rounded-[12px] bg-[var(--caution-soft)] px-3.5 py-2.5 text-[13px] text-[var(--caution)]">
               {info}
             </p>
           )}
 
           <button
             type="submit"
-            className="no-focus-ring mt-1 h-12 w-full rounded-2xl bg-[var(--accent)] text-[15px] font-semibold text-[#03150e] transition hover:bg-[#34d399] active:scale-[0.985]"
+            className="no-focus-ring btn-primary mt-2 h-[50px] w-full text-[17px]"
           >
             {mode === "signin"
               ? locale === "bn"
-                ? "লগইন"
+                ? "সাইন ইন"
                 : "Sign in"
               : locale === "bn"
-                ? "রেজিস্টার করো"
+                ? "রেজিস্টার"
                 : "Register"}
           </button>
         </form>
 
-        {/* Bottom Login / Register switch link (no toggle!) */}
-        <p className="mt-6 text-center text-[13px] text-[var(--label-2)]">
+        {/* Bottom Login / Register link (no toggle) */}
+        <p className="mt-6 text-center text-[15px] text-[var(--label-2)]">
           {mode === "signin" ? (
             <>
-              {locale === "bn" ? "একাউন্ট নেই? " : "Don't have an account? "}
+              {locale === "bn" ? "একাউন্ট নেই? " : "Don’t have an account? "}
               <button
                 type="button"
                 onClick={() => {
@@ -209,7 +206,7 @@ export default function LoginPage() {
                 }}
                 className="no-focus-ring font-semibold text-[var(--accent)] hover:underline"
               >
-                {locale === "bn" ? "রেজিস্টার করো" : "Register"}
+                {locale === "bn" ? "রেজিস্টার" : "Register"}
               </button>
             </>
           ) : (
@@ -224,17 +221,17 @@ export default function LoginPage() {
                 }}
                 className="no-focus-ring font-semibold text-[var(--accent)] hover:underline"
               >
-                {locale === "bn" ? "লগইন করো" : "Login"}
+                {locale === "bn" ? "সাইন ইন" : "Sign in"}
               </button>
             </>
           )}
         </p>
-
-        {/* Subtle Admin helper */}
-        <p className="mt-4 border-t border-white/8 pt-3.5 text-center text-[11px] text-[var(--label-3)] tabular">
-          Admin: admin@bountyhunter.app / admin123
-        </p>
       </div>
+
+      {/* Quiet footnote outside card */}
+      <p className="mt-6 text-center text-[12px] text-[var(--label-3)] tabular">
+        Admin: admin@bountyhunter.app · admin123
+      </p>
     </div>
   );
 }
