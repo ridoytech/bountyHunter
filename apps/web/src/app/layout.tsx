@@ -42,6 +42,11 @@ const themeScript = `
   try {
     var t = localStorage.getItem('bh-theme');
     document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+    var a = localStorage.getItem('bh-accent');
+    if (a) {
+      document.documentElement.style.setProperty('--accent', a);
+      document.documentElement.style.setProperty('--accent-soft', a + '2e');
+    }
   } catch (e) {
     document.documentElement.setAttribute('data-theme', 'dark');
   }

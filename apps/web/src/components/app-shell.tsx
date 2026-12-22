@@ -208,7 +208,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </kbd>
         </button>
 
-        <nav className="flex flex-1 flex-col gap-5 overflow-y-auto pr-0.5" aria-label="Primary">
+        <nav className="no-scrollbar flex flex-1 flex-col gap-5 overflow-y-auto pr-0.5" aria-label="Primary">
           {SIDEBAR_GROUPS.map((group) => {
             const visibleItems = group.items.filter((item) => {
               if (item.adminOnly && session.role !== "admin") return false;

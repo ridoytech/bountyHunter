@@ -144,19 +144,28 @@ html[lang="en"],
   font-variant-numeric: tabular-nums;
 }
 
-/* UI_GUIDE.md §4 Buttons */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sleek Apple-style Buttons */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 46px;
-  padding: 0 20px;
-  border-radius: 12px;
+  gap: 7px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
   background: var(--accent);
   color: #ffffff;
   font-weight: 600;
-  font-size: 16px;
+  font-size: 13.5px;
   transition: transform 120ms ease, background 120ms ease, opacity 120ms ease;
   cursor: pointer;
 }
@@ -178,14 +187,14 @@ html[lang="en"],
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 16px;
-  border-radius: 12px;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
   background: var(--accent-soft);
   color: var(--accent);
   font-weight: 600;
-  font-size: 15px;
+  font-size: 13px;
   transition: transform 120ms ease, opacity 120ms ease;
   cursor: pointer;
 }

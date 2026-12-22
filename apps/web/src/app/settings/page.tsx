@@ -20,7 +20,26 @@ export default function SettingsPage() {
   const [dailyLossLimit, setDailyLossLimit] = useState("2");
   const [weeklyLossLimit, setWeeklyLossLimit] = useState("5");
   const [cooldownMinutes, setCooldownMinutes] = useState("60");
+  const [accent, setAccent] = useState("#0a84ff");
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+  const ACCENTS = [
+    { name: "Apple Blue", color: "#0a84ff" },
+    { name: "Bull Emerald", color: "#10b981" },
+    { name: "Trading Amber", color: "#ff6b2c" },
+    { name: "Apple Indigo", color: "#5e5ce6" },
+  ];
+
+  function pickAccent(color: string) {
+    setAccent(color);
+    document.documentElement.style.setProperty("--accent", color);
+    document.documentElement.style.setProperty("--accent-soft", `${color}2e`);
+    try {
+      localStorage.setItem("bh-accent", color);
+    } catch {
+      // ignore
+    }
+  }
 
   function handleSave(e: FormEvent) {
     e.preventDefault();
@@ -54,6 +73,33 @@ export default function SettingsPage() {
         <p className="mt-1 text-[14px] text-[var(--label-2)]">
           {t.settings.riskRuleNote}
         </p>
+      </div>
+
+      <div className="grouped p-5">
+        <div className="mb-3 text-[13px] font-medium text-[var(--label-2)]">
+          {locale === "bn" ? "থিমের অ্যাকসেন্ট কালার" : "Theme accent color"}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {ACCENTS.map((item) => (
+            <button
+              key={item.color}
+              type="button"
+              onClick={() => pickAccent(item.color)}
+              className="no-focus-ring flex items-center gap-2 rounded-[10px] bg-[var(--surface-2)] px-3 py-2 text-[13px] font-medium transition"
+              style={
+                accent === item.color
+                  ? { boxShadow: `0 0 0 2px ${item.color}` }
+                  : undefined
+              }
+            >
+              <span
+                className="h-3.5 w-3.5 rounded-full"
+                style={{ background: item.color }}
+              />
+              <span>{item.name}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <form onSubmit={handleSave} className="space-y-5">

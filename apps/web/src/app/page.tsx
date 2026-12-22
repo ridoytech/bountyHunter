@@ -3,11 +3,14 @@
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   Circle,
+  Flame,
   Lock,
   Map,
-  Plus,
+  ShieldCheck,
+  Target,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -125,73 +128,131 @@ export default function TodayPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span
-            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold"
-            style={{
-              background: `${getPhaseColor(currentWeek.phase)}22`,
-              color: getPhaseColor(currentWeek.phase),
-            }}
-          >
-            <span
-              className="h-1.5 w-1.5 rounded-full"
-              style={{ background: getPhaseColor(currentWeek.phase) }}
-            />
-            {currentWeek.phase} · Week {currentWeek.week_no}
-          </span>
-          <h1 className="mt-2 text-[32px] font-bold leading-[38px] tracking-tight md:text-[36px]">
-            {locale === "bn" ? "আজকের পাঠ" : "Today"}
-          </h1>
-          <p className="mt-1 text-[14px] text-[var(--label-2)] tabular">
-            Day {currentDay.day_no} of 140 · {scheduledDate}
-            {tracker.dayShift !== 0 && (
-              <span className="ml-2 text-[var(--caution)]">
-                (shift {tracker.dayShift > 0 ? `+${tracker.dayShift}` : tracker.dayShift}d)
-              </span>
-            )}
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          {/* Apple-style Week Progress Ring */}
+          <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+            <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64">
+              <circle
+                cx="32"
+                cy="32"
+                r="26"
+                fill="none"
+                stroke="var(--surface-2)"
+                strokeWidth="5.5"
+              />
+              <circle
+                cx="32"
+                cy="32"
+                r="26"
+                fill="none"
+                stroke="var(--accent)"
+                strokeWidth="5.5"
+                strokeLinecap="round"
+                strokeDasharray={163.36}
+                strokeDashoffset={163.36 * (1 - Math.max(0.04, weekDoneCount / 7))}
+              />
+            </svg>
+            <span className="absolute text-[13px] font-bold tabular">
+              {weekDoneCount}/7
+            </span>
+          </div>
 
-        <div className="flex items-center gap-2">
-          <Link href="/journal?new=1" className="btn-primary">
-            <Plus size={16} />
-            <span>{locale === "bn" ? "নতুন ট্রেড" : "New trade"}</span>
-          </Link>
+          <div>
+            <span
+              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+              style={{
+                background: `${getPhaseColor(currentWeek.phase)}22`,
+                color: getPhaseColor(currentWeek.phase),
+              }}
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full"
+                style={{ background: getPhaseColor(currentWeek.phase) }}
+              />
+              {currentWeek.phase} · Week {currentWeek.week_no}
+            </span>
+            <h1 className="mt-1 text-[30px] font-bold leading-tight tracking-tight">
+              {locale === "bn" ? "আজকের পাঠ" : "Today"}
+            </h1>
+            <p className="mt-0.5 text-[13px] text-[var(--label-2)] tabular">
+              Day {currentDay.day_no} of 140 · {scheduledDate}
+              {tracker.dayShift !== 0 && (
+                <span className="ml-2 text-[var(--caution)]">
+                  (shift {tracker.dayShift > 0 ? `+${tracker.dayShift}` : tracker.dayShift}d)
+                </span>
+              )}
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* SuperMoc-inspired top stat strip */}
+      {/* Stat strip with subtle Apple icon accents */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-3)]">
-            {locale === "bn" ? "সম্পন্ন দিন" : "Days Done"}
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] text-[var(--label-2)]">
+              {locale === "bn" ? "সম্পন্ন দিন" : "Days Done"}
+            </span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+              <Target size={14} />
+            </span>
           </div>
-          <div className="mt-1 text-[26px] font-bold tabular">
+          <div className="mt-1.5 text-[24px] font-bold tabular">
             {completedDaysCount}
-            <span className="text-[14px] font-normal text-[var(--label-3)]">/140</span>
+            <span className="text-[13px] font-normal text-[var(--label-3)]">/140</span>
           </div>
         </div>
+
         <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-3)]">
-            {locale === "bn" ? "চলতি সপ্তাহ" : "Week Progress"}
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] text-[var(--label-2)]">
+              {locale === "bn" ? "চলতি সপ্তাহ" : "Week Progress"}
+            </span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--positive-soft)] text-[var(--positive)]">
+              <Flame size={14} />
+            </span>
           </div>
-          <div className="mt-1 text-[26px] font-bold tabular">
+          <div className="mt-1.5 text-[24px] font-bold tabular">
             {weekDoneCount}
-            <span className="text-[14px] font-normal text-[var(--label-3)]">/7</span>
+            <span className="text-[13px] font-normal text-[var(--label-3)]">/7</span>
           </div>
         </div>
+
         <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-3)]">
-            {locale === "bn" ? "জার্নাল ট্রেড" : "Journal Trades"}
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] text-[var(--label-2)]">
+              {locale === "bn" ? "জার্নাল ট্রেড" : "Journal Trades"}
+            </span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+              <BookOpen size={14} />
+            </span>
           </div>
-          <div className="mt-1 text-[26px] font-bold tabular">{tradeCount}</div>
+          <div className="mt-1.5 text-[24px] font-bold tabular">{tradeCount}</div>
         </div>
+
         <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-3)]">
-            {locale === "bn" ? "নিয়ম মানা" : "Rules Followed"}
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] text-[var(--label-2)]">
+              {locale === "bn" ? "নিয়ম মানা" : "Rules Followed"}
+            </span>
+            <span
+              className="flex h-7 w-7 items-center justify-center rounded-lg"
+              style={{
+                background:
+                  ruleScore !== null && ruleScore >= 90
+                    ? "var(--positive-soft)"
+                    : "var(--caution-soft)",
+                color:
+                  ruleScore !== null && ruleScore >= 90
+                    ? "var(--positive)"
+                    : "var(--caution)",
+              }}
+            >
+              <ShieldCheck size={14} />
+            </span>
           </div>
-          <div className="mt-1 text-[26px] font-bold tabular">
+          <div className="mt-1.5 text-[24px] font-bold tabular">
             {ruleScore !== null ? `${ruleScore}%` : "—"}
           </div>
         </div>
@@ -308,14 +369,14 @@ export default function TodayPage() {
             <button
               type="button"
               onClick={() => shiftDay(-1)}
-              className="btn-secondary h-9 px-3 text-[13px] tabular"
+              className="btn-secondary h-8 px-2.5 text-[12px] tabular"
             >
               -1d
             </button>
             <button
               type="button"
               onClick={() => shiftDay(1)}
-              className="btn-secondary h-9 px-3 text-[13px] tabular"
+              className="btn-secondary h-8 px-2.5 text-[12px] tabular"
             >
               +1d
             </button>
