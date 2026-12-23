@@ -1,10 +1,12 @@
 "use client";
 
 import {
+  AlertTriangle,
   CheckCircle2,
   PauseCircle,
   RotateCcw,
   ShieldCheck,
+  Sparkles,
   TrendingDown,
   TrendingUp,
   Undo2,
@@ -15,7 +17,7 @@ import { useAppLocale } from "@/components/providers";
 
 type MarketMode = "binary" | "forex";
 type SizingMode = "dynamic_pct" | "flat";
-type RiskUnit = "pct" | "usd";
+type RiskUnit = "auto" | "pct" | "usd";
 
 interface SessionTrade {
   num: number;
@@ -68,12 +70,12 @@ export default function RiskPlanPage() {
     date: today.iso,
     mode: "binary",
     sizing: "dynamic_pct",
-    riskUnit: "pct",
-    startBalance: 50,
-    targetBalance: 60,
+    riskUnit: "auto",
+    startBalance: 15,
+    targetBalance: 30,
     stopLossAmount: 5,
-    riskPct: 4,
-    riskUsd: 2,
+    riskPct: 5,
+    riskUsd: 1.5,
     payoutPct: 85,
     rr: 2,
     trades: [],
@@ -119,17 +121,26 @@ export default function RiskPlanPage() {
   const remainingToGoal = Math.max(0, state.targetBalance - currentBalance);
   const remainingLossBuffer = Math.max(0, currentBalance - stopFloor);
 
-  // Effective risk % based on selected unit (% or direct $)
   const effectivePct = useMemo(() => {
     if (state.riskUnit === "pct") return state.riskPct;
-    return state.startBalance > 0
-      ? Number(((state.riskUsd / state.startBalance) * 100).toFixed(2))
-      : 4;
+    if (state.riskUnit === "usd") {
+      return state.startBalance > 0
+        ? Number(((state.riskUsd / state.startBalance) * 100).toFixed(2))
+        : 5;
+    }
+    return 5;
   }, [state.riskUnit, state.riskPct, state.riskUsd, state.startBalance]);
 
   const suggestion = useMemo(() => {
     let rawStake: number;
-    if (state.riskUnit === "usd") {
+    if (state.riskUnit === "auto") {
+      // Auto-suggest: ensure at least 4 losses fit in Stop-Loss buffer & cap per-trade % safely
+      const capPct = currentBalance < 50 ? 0.08 : currentBalance < 200 ? 0.05 : 0.03;
+      const byBalance = currentBalance * capPct;
+      const byLossBuffer = remainingLossBuffer / 4;
+      const autoRaw = Math.min(byBalance, byLossBuffer);
+      rawStake = Math.max(1, Math.round(autoRaw * 4) / 4); // clean $0.25 steps, min $1
+    } else if (state.riskUnit === "usd") {
       rawStake =
         state.sizing === "dynamic_pct"
           ? (currentBalance * effectivePct) / 100
@@ -152,26 +163,22 @@ export default function RiskPlanPage() {
         : Number((safeStake * state.rr).toFixed(2));
 
     const lastTrade = state.trades[state.trades.length - 1];
-    let reasonBn = `নতুন সেশন: ব্যালেন্স $${currentBalance.toFixed(2)} অনুযায়ী নিরাপদ ট্রেড $${safeStake.toFixed(2)}।`;
-    let reasonEn = `Session start: safe stake $${safeStake.toFixed(2)} for $${currentBalance.toFixed(2)} balance.`;
+    let reasonBn = `Auto সাজেশন: $${state.startBalance} ব্যালেন্স ও $${state.stopLossAmount} Loss Limit অনুযায়ী ১ম ট্রেড $${safeStake.toFixed(2)} নিলে টানা ৪ বার লস সামলাতে পারবে।`;
+    let reasonEn = `Auto-suggested 1st trade: $${safeStake.toFixed(2)} keeps a 4-loss safety buffer inside your $${state.stopLossAmount} stop-loss.`;
 
     if (lastTrade) {
       if (lastTrade.outcome === "win") {
-        if (state.sizing === "dynamic_pct") {
-          reasonBn = `আগের ট্রেডে +$${lastTrade.pnl.toFixed(2)} লাভ হয়েছে! নতুন ব্যালেন্স ($${currentBalance.toFixed(2)}) অনুযায়ী পরের ট্রেড $${safeStake.toFixed(2)}।`;
-          reasonEn = `Last trade won +$${lastTrade.pnl.toFixed(2)}. Scaled safely to $${safeStake.toFixed(2)} for $${currentBalance.toFixed(2)} balance.`;
-        } else {
-          reasonBn = `আগের ট্রেডে লাভ হয়েছে। ফ্ল্যাট মোডে একই $${safeStake.toFixed(2)} নাও।`;
-          reasonEn = `Last trade won. Keep flat stake at $${safeStake.toFixed(2)}.`;
-        }
+        reasonBn =
+          state.sizing === "dynamic_pct" || state.riskUnit === "auto"
+            ? `আগের ট্রেডে +$${lastTrade.pnl.toFixed(2)} লাভ হয়েছে! নতুন ব্যালেন্স ($${currentBalance.toFixed(2)}) অনুযায়ী পরের ট্রেড $${safeStake.toFixed(2)}।`
+            : `আগের ট্রেডে লাভ হয়েছে। ফ্ল্যাট মোডে একই $${safeStake.toFixed(2)} নাও।`;
+        reasonEn = `Last trade won +$${lastTrade.pnl.toFixed(2)}. Next suggested stake is $${safeStake.toFixed(2)}.`;
       } else {
-        if (state.sizing === "dynamic_pct") {
-          reasonBn = `আগের ট্রেডে -$${Math.abs(lastTrade.pnl).toFixed(2)} লস হয়েছে। ব্যালেন্স বাঁচাতে পরের ট্রেড কমিয়ে $${safeStake.toFixed(2)} করা হলো।`;
-          reasonEn = `Last trade lost -$${Math.abs(lastTrade.pnl).toFixed(2)}. Reduced next stake to $${safeStake.toFixed(2)} to protect capital.`;
-        } else {
-          reasonBn = `আগের ট্রেডে লস হয়েছে। একই ফ্ল্যাট $${safeStake.toFixed(2)} নাও।`;
-          reasonEn = `Last trade lost. Stay disciplined with flat $${safeStake.toFixed(2)}.`;
-        }
+        reasonBn =
+          state.sizing === "dynamic_pct" || state.riskUnit === "auto"
+            ? `আগের ট্রেডে -$${Math.abs(lastTrade.pnl).toFixed(2)} লস হয়েছে। ব্যালেন্স বাঁচাতে পরের ট্রেড $${safeStake.toFixed(2)} করা হলো (ডাবল করবে না)।`
+            : `আগের ট্রেডে লস হয়েছে। একই ফ্ল্যাট $${safeStake.toFixed(2)} নাও।`;
+        reasonEn = `Last trade lost -$${Math.abs(lastTrade.pnl).toFixed(2)}. Safe next stake is $${safeStake.toFixed(2)}.`;
       }
     }
 
@@ -201,6 +208,7 @@ export default function RiskPlanPage() {
     state.rr,
     state.sizing,
     state.startBalance,
+    state.stopLossAmount,
     state.trades,
   ]);
 
@@ -249,6 +257,10 @@ export default function RiskPlanPage() {
     );
   }, [currentBalance, state.startBalance, state.targetBalance]);
 
+  const aggressiveTarget =
+    state.startBalance > 0 &&
+    (state.targetBalance - state.startBalance) / state.startBalance >= 0.5;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -263,8 +275,8 @@ export default function RiskPlanPage() {
           </h1>
           <p className="mt-1 text-[14px] text-[var(--label-2)]">
             {locale === "bn"
-              ? "প্রতিটি ট্রেডের পর Win/Loss চাপলে নতুন ব্যালেন্স অনুযায়ী পরের ট্রেড কত ডলারের হবে তা সাথে সাথে দেখাবে।"
-              : "Tap Win or Loss after each trade to get the exact next trade size based on your live balance."}
+              ? "শুরুর Balance, Target ও Loss Limit বসালেই নিরাপদ ১ম ট্রেড Auto-suggest করবে।"
+              : "Enter your Balance, Target & Loss Limit to get an automatic safe 1st trade size."}
           </p>
         </div>
 
@@ -294,7 +306,7 @@ export default function RiskPlanPage() {
         </div>
       </div>
 
-      {/* Session Setup with sleek NumberSteppers + % / $ Toggle */}
+      {/* Session Setup */}
       <div className="grouped grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
         <div>
           <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
@@ -336,7 +348,7 @@ export default function RiskPlanPage() {
           />
         </div>
 
-        {/* Stake / Risk with clean inline unit switch */}
+        {/* Stake / Risk with Auto / % / $ */}
         <div>
           <div className="mb-1.5 flex items-center justify-between">
             <label className="text-[12px] text-[var(--label-2)]">
@@ -344,16 +356,36 @@ export default function RiskPlanPage() {
             </label>
             <button
               type="button"
-              onClick={() =>
-                update({ riskUnit: state.riskUnit === "pct" ? "usd" : "pct" })
-              }
-              title={state.riskUnit === "pct" ? "Switch to $" : "Switch to %"}
+              onClick={() => {
+                const next: RiskUnit =
+                  state.riskUnit === "auto"
+                    ? "pct"
+                    : state.riskUnit === "pct"
+                      ? "usd"
+                      : "auto";
+                update({ riskUnit: next });
+              }}
+              title="Switch Auto / % / $"
               className="no-focus-ring inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent)] transition hover:opacity-85 active:scale-95"
             >
-              <span>{state.riskUnit === "pct" ? "% ⇄ $" : "$ ⇄ %"}</span>
+              <span>
+                {state.riskUnit === "auto"
+                  ? "Auto ⇄ %"
+                  : state.riskUnit === "pct"
+                    ? "% ⇄ $"
+                    : "$ ⇄ Auto"}
+              </span>
             </button>
           </div>
-          {state.riskUnit === "pct" ? (
+          {state.riskUnit === "auto" ? (
+            <div className="flex h-10 items-center justify-between rounded-[12px] bg-[var(--surface-2)] px-3.5 text-[14px] font-semibold tabular">
+              <span className="flex items-center gap-1.5 text-[var(--accent)]">
+                <Sparkles size={14} />
+                Auto Suggest
+              </span>
+              <span className="text-[var(--label)]">${suggestion.stake.toFixed(2)}</span>
+            </div>
+          ) : state.riskUnit === "pct" ? (
             <NumberStepper
               value={state.riskPct}
               onChange={(v) => update({ riskPct: v })}
@@ -434,6 +466,15 @@ export default function RiskPlanPage() {
           </div>
         </div>
       </div>
+
+      {aggressiveTarget && (
+        <div className="flex items-start gap-2.5 rounded-2xl bg-[var(--caution-soft)] px-4 py-3 text-[13px] text-[var(--caution)]">
+          <AlertTriangle size={17} className="mt-0.5 shrink-0" />
+          <span>
+            একদিনে {Math.round(((state.targetBalance - state.startBalance) / state.startBalance) * 100)}% লাভের টার্গেট বেশ বড়। নিরাপদ থাকতে ছোট টার্গেট (যেমন ১০%–২০%) রেখে ধাপে ধাপে আগানো ভালো।
+          </span>
+        </div>
+      )}
 
       {/* Live Status Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -613,7 +654,7 @@ export default function RiskPlanPage() {
       <div className="grouped flex items-start gap-3 p-4 text-[12px] text-[var(--label-3)]">
         <ShieldCheck size={17} className="mt-0.5 shrink-0 text-[var(--positive)]" />
         <p>
-          নিরাপদ নিয়ম: ডাইনামিক % মোডে লাভ হলে পরের ট্রেড একটু বাড়বে, আর লস হলে রিস্ক কমে যাবে যাতে ব্যালেন্স টিকে থাকে। কখনো হারলে ডাবল (Martingale) করবে না।
+          নিরাপদ নিয়ম: Auto Suggest তোমার ব্যালেন্স ও Loss Limit হিসাব করে নিরাপদ ১ম ট্রেড ঠিক করে দেয়। কখনো হারলে ডাবল (Martingale) করবে না।
         </p>
       </div>
     </div>
