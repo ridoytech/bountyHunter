@@ -42,6 +42,7 @@ interface SessionState {
   payoutPct: number;
   rr: number;
   winRatePct: number;
+  maxDailyTrades: number;
   manualMode: boolean;
   manualStopLoss: number;
   manualStake: number;
@@ -83,6 +84,7 @@ export default function RiskPlanPage() {
     payoutPct: 90,
     rr: 2,
     winRatePct: 60,
+    maxDailyTrades: 4,
     manualMode: false,
     manualStopLoss: 3,
     manualStake: 1,
@@ -95,7 +97,11 @@ export default function RiskPlanPage() {
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<SessionState>;
         if (parsed.date === today.iso) {
-          setState((prev) => ({ ...prev, ...parsed }));
+          setState((prev) => ({
+            ...prev,
+            ...parsed,
+            maxDailyTrades: Math.min(10, Math.max(1, parsed.maxDailyTrades ?? 4)),
+          }));
         }
       }
     } catch {
@@ -137,13 +143,22 @@ export default function RiskPlanPage() {
     const remainingBuffer = Math.max(0, currentBalance - stopFloor);
     const remainingToGoal = Math.max(0, goalBal - currentBalance);
 
-    // Safe auto stake: dynamic % of current balance, capped so at least 3-4 losses fit in Stop-Loss
-    const baseCapPct = currentBalance < 30 ? 0.08 : currentBalance < 100 ? 0.06 : 0.03;
-    const byBalance = currentBalance * baseCapPct;
+    // Safe auto stake: smooth dynamic % of balance (no weird drop on winning)
+    const maxTradesToday = Math.min(10, Math.max(1, state.maxDailyTrades));
+    const remainingTradesToday = Math.max(0, maxTradesToday - state.trades.length);
+
+    // Smooth monotonic % formula: ~7% at $15, ~6% at $30, ~5% at $60, ~3.5% at $200+
+    const getSmoothCap = (bal: number) =>
+      Math.max(0.025, Math.min(0.075, 0.085 - Math.log10(Math.max(10, bal)) * 0.015));
+
+    const byBalance = currentBalance * getSmoothCap(currentBalance);
     const byBuffer = remainingBuffer > 0 ? remainingBuffer / 3.5 : 0.5;
     const autoStake = Math.max(
       0.5,
-      Math.min(roundQuarter(Math.min(byBalance, byBuffer)), remainingBuffer > 0 ? remainingBuffer : 0.5),
+      Math.min(
+        roundQuarter(Math.min(byBalance, byBuffer)),
+        remainingBuffer > 0 ? remainingBuffer : 0.5,
+      ),
     );
 
     const nextStake = state.manualMode
@@ -156,21 +171,23 @@ export default function RiskPlanPage() {
     // Breakeven & Expectancy math
     const winProb = Math.min(0.95, Math.max(0.1, state.winRatePct / 100));
     const breakevenWr = Number(((1 / (1 + winMultiplier)) * 100).toFixed(1));
-    const expectedGainPerDollar = winProb * winMultiplier - (1 - winProb); // e.g., 0.6*0.9 - 0.4 = +0.14 per $1
+    const expectedGainPerDollar = winProb * winMultiplier - (1 - winProb);
 
-    // Fastest case: straight consecutive wins (compounding dynamically)
+    // Fastest case: straight consecutive wins (monotonic stake so winning never shrinks stake)
     let simBal = currentBalance;
+    let prevProjStake = nextStake;
     let straightWinsNeeded = 0;
     const projectedSteps: ProjectedStep[] = [];
     while (simBal < goalBal && straightWinsNeeded < 60) {
-      const cap = simBal < 30 ? 0.08 : simBal < 100 ? 0.06 : 0.03;
-      const s = state.manualMode
+      const rawCapStake = state.manualMode
         ? Math.max(0.5, state.manualStake)
-        : Math.max(0.5, roundQuarter(simBal * cap));
+        : Math.max(0.5, roundQuarter(simBal * getSmoothCap(simBal)));
+      const s = state.manualMode ? rawCapStake : Math.max(prevProjStake, rawCapStake);
+      prevProjStake = s;
       const p = Number((s * winMultiplier).toFixed(2));
       simBal = Number((simBal + p).toFixed(2));
       straightWinsNeeded += 1;
-      if (projectedSteps.length < 12) {
+      if (projectedSteps.length < remainingTradesToday) {
         projectedSteps.push({
           tradeNum: state.trades.length + straightWinsNeeded,
           stake: Number(s.toFixed(2)),
@@ -180,17 +197,24 @@ export default function RiskPlanPage() {
       }
     }
 
+    const todayQualityTarget =
+      projectedSteps.length > 0
+        ? projectedSteps[projectedSteps.length - 1]!.projectedBalance
+        : currentBalance;
+
     // Realistic expected trades using user's winRate%
     const stakePctOfBal = currentBalance > 0 ? nextStake / currentBalance : 0.05;
     const expectedGrowthPerTrade = stakePctOfBal * expectedGainPerDollar;
     let estTotalTrades: number | null = null;
     let estWins: number | null = null;
     let estLosses: number | null = null;
+    let estDays: number | null = null;
 
     if (remainingToGoal <= 0) {
       estTotalTrades = 0;
       estWins = 0;
       estLosses = 0;
+      estDays = 0;
     } else if (expectedGrowthPerTrade > 0.0005) {
       estTotalTrades = Math.ceil(
         Math.log(goalBal / Math.max(1, currentBalance)) /
@@ -198,6 +222,7 @@ export default function RiskPlanPage() {
       );
       estWins = Math.ceil(estTotalTrades * winProb);
       estLosses = Math.max(0, estTotalTrades - estWins);
+      estDays = Math.max(1, Math.ceil(estTotalTrades / maxTradesToday));
     }
 
     const lossesUntilStop =
@@ -206,6 +231,9 @@ export default function RiskPlanPage() {
     return {
       startBal,
       goalBal,
+      maxTradesToday,
+      remainingTradesToday,
+      todayQualityTarget,
       stopLossAmount,
       stopFloor,
       remainingBuffer,
@@ -218,6 +246,7 @@ export default function RiskPlanPage() {
       estTotalTrades,
       estWins,
       estLosses,
+      estDays,
       lossesUntilStop,
       projectedSteps,
     };
@@ -226,6 +255,7 @@ export default function RiskPlanPage() {
     state.manualMode,
     state.manualStake,
     state.manualStopLoss,
+    state.maxDailyTrades,
     state.mode,
     state.payoutPct,
     state.rr,
@@ -237,7 +267,9 @@ export default function RiskPlanPage() {
 
   const targetHit = currentBalance >= state.targetBalance;
   const stopLossHit = currentBalance <= autoPlan.stopFloor;
-  const sessionEnded = targetHit || stopLossHit;
+  const tradeCapHit =
+    !targetHit && !stopLossHit && state.trades.length >= autoPlan.maxTradesToday;
+  const sessionEnded = targetHit || stopLossHit || tradeCapHit;
   const netPnl = currentBalance - state.startBalance;
   const progressPct = useMemo(() => {
     const span = state.targetBalance - state.startBalance;
@@ -339,7 +371,7 @@ export default function RiskPlanPage() {
 
       {/* Minimal Setup Inputs (Auto fills Stop-Loss & Stake!) */}
       <div className="grouped space-y-4 p-5">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
               আজকের Balance ($)
@@ -356,7 +388,7 @@ export default function RiskPlanPage() {
 
           <div>
             <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-              আজকের Target ($)
+              চূড়ান্ত Target ($)
             </label>
             <NumberStepper
               value={state.targetBalance}
@@ -364,6 +396,19 @@ export default function RiskPlanPage() {
               step={5}
               min={1}
               prefix="$"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+              দিনে Quality ট্রেড (Max)
+            </label>
+            <NumberStepper
+              value={state.maxDailyTrades}
+              onChange={(v) => update({ maxDailyTrades: Math.min(10, Math.max(1, v)) })}
+              step={1}
+              min={1}
+              max={10}
             />
           </div>
 
@@ -493,6 +538,30 @@ export default function RiskPlanPage() {
             <span>রিসেট</span>
           </button>
         </div>
+      ) : tradeCapHit ? (
+        <div className="rounded-[20px] bg-[var(--accent-soft)] p-6 text-center">
+          <ShieldCheck size={32} className="mx-auto mb-2 text-[var(--accent)]" />
+          <h2 className="text-[22px] font-bold text-[var(--accent)]">
+            আজকের {autoPlan.maxTradesToday}টি Quality ট্রেড সম্পন্ন!
+          </h2>
+          <p className="mt-1 text-[14px] text-[var(--label-2)]">
+            আজকের ফলাফল:{" "}
+            <strong className={netPnl >= 0 ? "text-[var(--positive)]" : "text-[var(--negative)]"}>
+              {netPnl >= 0 ? `+$${netPnl.toFixed(2)}` : `-$${Math.abs(netPnl).toFixed(2)}`}
+            </strong>{" "}
+            (ব্যালেন্স ${currentBalance.toFixed(2)})। ওভারট্রেডিং এড়াতে এখন চার্ট বন্ধ করো — বাকি টার্গেট আগামীকাল!
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onClick={undoLast} className="btn-secondary">
+              <Undo2 size={14} />
+              <span>Undo</span>
+            </button>
+            <button type="button" onClick={resetSession} className="btn-secondary">
+              <RotateCcw size={14} />
+              <span>নতুন সেশন</span>
+            </button>
+          </div>
+        </div>
       ) : (
         <section className="grouped p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -584,25 +653,27 @@ export default function RiskPlanPage() {
 
         <div className="grouped p-4">
           <div className="text-[12px] text-[var(--label-2)]">
-            টার্গেট হিট করতে ({state.winRatePct}% WR)
+            ফুল টার্গেট ({state.winRatePct}% WR)
           </div>
           <div className="mt-1 text-[24px] font-bold tabular text-[var(--accent)]">
-            {autoPlan.estTotalTrades !== null ? `~${autoPlan.estTotalTrades} ট্রেড` : "অসম্ভব"}
+            {autoPlan.estDays !== null ? `~${autoPlan.estDays} দিন` : "অসম্ভব"}
           </div>
           <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
-            {autoPlan.estWins !== null
-              ? `${autoPlan.estWins} Win / ${autoPlan.estLosses} Loss`
+            {autoPlan.estTotalTrades !== null
+              ? `মোট ~${autoPlan.estTotalTrades} ট্রেড (${autoPlan.estWins}W/${autoPlan.estLosses}L)`
               : `BE WR: ${autoPlan.breakevenWr}%`}
           </div>
         </div>
 
         <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-2)]">টানা জিতলে (Fastest)</div>
+          <div className="text-[12px] text-[var(--label-2)]">
+            আজকের Quality ট্রেড ({state.trades.length}/{autoPlan.maxTradesToday})
+          </div>
           <div className="mt-1 text-[24px] font-bold tabular text-[var(--positive)]">
-            {autoPlan.straightWinsNeeded} Win
+            ${autoPlan.todayQualityTarget.toFixed(2)}
           </div>
           <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
-            বাকি ${autoPlan.remainingToGoal.toFixed(2)}
+            বাকি {autoPlan.remainingTradesToday}টি ট্রেড (সব Win হলে)
           </div>
         </div>
       </div>
@@ -616,16 +687,18 @@ export default function RiskPlanPage() {
         </div>
       )}
 
-      {/* Auto Future Projection Roadmap Table */}
-      {!targetHit && autoPlan.projectedSteps.length > 0 && (
+      {/* Auto Future Projection Roadmap Table (Capped to today's Quality Trades!) */}
+      {!targetHit && !tradeCapHit && autoPlan.projectedSteps.length > 0 && (
         <div className="grouped overflow-x-auto">
-          <div className="flex items-center justify-between border-b border-[var(--separator)] px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--separator)] px-4 py-3">
             <span className="flex items-center gap-2 text-[14px] font-semibold">
               <Target size={16} className="text-[var(--accent)]" />
-              ভবিষ্যৎ ট্রেড প্ল্যান (প্রতি Win-এ অটো প্রজেকশন)
+              আজকের Quality ট্রেড প্ল্যান ({autoPlan.projectedSteps.length}টি বাকি)
             </span>
             <span className="text-[11px] text-[var(--label-3)]">
-              পরবর্তী {autoPlan.projectedSteps.length} ধাপ
+              {autoPlan.straightWinsNeeded > autoPlan.remainingTradesToday
+                ? `ফুল টার্গেট ~${autoPlan.estDays ?? Math.ceil(autoPlan.straightWinsNeeded / autoPlan.maxTradesToday)} দিনে ভাগ করে`
+                : `আজকেই টার্গেট সম্ভব`}
             </span>
           </div>
           <table className="w-full min-w-[420px] text-left text-[13px] tabular">
