@@ -305,8 +305,8 @@ export default function AiPage() {
         )}
       </div>
 
-      {/* Scrollable Chat Thread */}
-      <div className="grouped flex flex-1 flex-col p-4 md:p-5">
+      {/* Borderless GPT-style full-width chat canvas (no outer box!) */}
+      <div className="flex flex-1 flex-col">
         {messages.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
@@ -442,10 +442,10 @@ export default function AiPage() {
           </div>
         )}
 
-        {/* GPT-style Composer Bar */}
-        <div className="mt-4 border-t border-[var(--separator)] pt-3">
+        {/* Floating GPT-style Composer Bar */}
+        <div className="sticky bottom-20 mt-4 pt-2 md:bottom-4">
           {attachedImage && (
-            <div className="mb-2.5 inline-flex items-start gap-2 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] p-1.5">
+            <div className="mb-2.5 inline-flex items-start gap-2 rounded-xl border border-[var(--separator)] bg-[var(--surface-glass)] p-1.5 backdrop-blur-xl">
               <img
                 src={attachedImage}
                 alt="Preview"
@@ -462,7 +462,7 @@ export default function AiPage() {
             </div>
           )}
 
-          <div className="flex items-end gap-2 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] p-2">
+          <div className="flex items-end gap-2 rounded-2xl border border-[var(--separator)] bg-[var(--surface-glass)] p-2 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.75)] backdrop-blur-2xl">
             <input
               ref={fileInputRef}
               type="file"
