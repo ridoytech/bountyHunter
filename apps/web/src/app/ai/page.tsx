@@ -1,183 +1,516 @@
 "use client";
 
-import { AlertTriangle, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  BarChart3,
+  BookOpen,
+  ImagePlus,
+  Send,
+  Sparkles,
+  SquarePen,
+  X,
+} from "lucide-react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type KeyboardEvent,
+} from "react";
 import { calculateBacktestMetrics } from "@bounty/shared";
 import { loadTrades } from "@/lib/local-store";
 import { useAppLocale } from "@/components/providers";
 
-type Kind = "journal_pattern" | "weekly_report" | "rule_checker";
+interface ChatMsg {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  imageDataUrl?: string;
+  model?: string;
+  error?: boolean;
+}
 
-const VAGUE_WORDS = ["মনে হলে", "হয়তো", "ভালো লাগলে", "মাঝে মাঝে", "maybe", "feels like", "sometimes"];
+const CHAT_KEY = "bh-ai-chat-v1";
+
+function renderFormattedText(text: string) {
+  const lines = text.split("\n");
+  return lines.map((line, i) => {
+    const parts = line.split(/(\*\*[^*]+\*\*)/g);
+    const rendered = parts.map((part, j) => {
+      if (part.startsWith("**") && part.endsWith("**")) {
+        return (
+          <strong key={j} className="font-semibold text-[var(--label)]">
+            {part.slice(2, -2)}
+          </strong>
+        );
+      }
+      return <span key={j}>{part}</span>;
+    });
+    return (
+      <div key={i} className={line.trim() === "" ? "h-2.5" : "leading-relaxed"}>
+        {rendered}
+      </div>
+    );
+  });
+}
+
+function fileToCompressedDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Read failed"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image"));
+      img.onload = () => {
+        const maxSide = 1280;
+        let { width, height } = img;
+        if (width > maxSide || height > maxSide) {
+          const scale = maxSide / Math.max(width, height);
+          width = Math.round(width * scale);
+          height = Math.round(height * scale);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.84));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export default function AiPage() {
   const { locale } = useAppLocale();
-  const [kind, setKind] = useState<Kind>("journal_pattern");
+  const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [input, setInput] = useState("");
-  const [result, setResult] = useState<string | null>(null);
-  const [sourceLabel, setSourceLabel] = useState<string>("");
+  const [attachedImage, setAttachedImage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const trades = loadTrades();
-    if (kind === "journal_pattern" || kind === "weekly_report") {
-      if (trades.length > 0) {
-        const m = calculateBacktestMetrics(trades);
-        const tagCounts: Record<string, number> = {};
-        for (const t of trades) {
-          for (const tag of t.mistake_tags) {
-            tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
-          }
-        }
-        setInput(
-          JSON.stringify(
-            {
-              trades: m.totalTrades,
-              winRatePct: m.winRatePct,
-              expectancyR: m.expectancyR,
-              maxDrawdownR: m.maxDrawdownR,
-              longestLosingStreak: m.longestLosingStreak,
-              ruleFollowedPct: m.ruleFollowedPct,
-              mistakes: tagCounts,
-            },
-            null,
-            2,
-          ),
-        );
-      } else {
-        setInput("No trades logged yet. Load 20 demo trades in Insights or paste your summary here.");
-      }
-    } else {
-      setInput(
-        "Pair: EURUSD\nSession: London\nEntry: মনে হলে buy নেব যদি candle ভালো লাগে।\nSL: swing low এর নিচে।\nRisk: 1%.",
-      );
-    }
-    setResult(null);
-    setSourceLabel("");
-  }, [kind]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  async function runAnalysis() {
-    setLoading(true);
-    setResult(null);
-    const apiBase = process.env.NEXT_PUBLIC_API_URL;
+  useEffect(() => {
     try {
-      if (apiBase) {
-        const res = await fetch(`${apiBase.replace(/\/$/, "")}/ai/analyze`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind, content: input }),
-        });
-        if (res.ok) {
-          const data = (await res.json()) as { analysis: string };
-          setResult(data.analysis);
-          setSourceLabel("Live Groq AI (Llama 3.3 70B)");
-          setLoading(false);
-          return;
-        }
+      const raw = localStorage.getItem(CHAT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as ChatMsg[];
+        if (Array.isArray(parsed)) setMessages(parsed);
       }
     } catch {
-      // fall through to local deterministic preview
+      // ignore
     }
+  }, []);
 
-    // Local deterministic preview (keeps UI useful before Render API is connected)
-    if (kind === "rule_checker") {
-      const found = VAGUE_WORDS.filter((w) =>
-        input.toLowerCase().includes(w.toLowerCase()),
-      );
-      setResult(
-        found.length > 0
-          ? `অস্পষ্ট শব্দ পাওয়া গেছে: ${found.join(", ")}\n\nপ্রশ্ন:\n১. এই শর্তগুলোকে কীভাবে পরিমাপযোগ্য (yes/no) নিয়মে লিখবে যাতে অন্য কেউ পড়ে একই setup চিনতে পারে?\n২. ঠিক কোন timeframe ও candle close-এ entry নিশ্চিত হবে?`
-          : "কোনো সাধারণ অস্পষ্ট শব্দ পাওয়া যায়নি। তবে প্রতিটি শর্ত আরেকবার যাচাই করো — entry, SL, TP ও no-trade নিয়ম পরিষ্কার কি না।",
-      );
-    } else {
-      setResult(
-        `বিশ্লেষণ প্রিভিউ (Live Groq সংযোগের জন্য Render API-তে GROQ_API_KEY ও Vercel-এ NEXT_PUBLIC_API_URL সেট করো):\n\n১. তোমার নিয়ম মানার হার ৯০%-এর নিচে থাকলে কোন মানসিক অবস্থায় বা কোন session-এ সবচেয়ে বেশি নিয়ম ভাঙছ?\n২. ভুলের ট্যাগগুলোর মধ্যে কোন একটি বাদ দিলে সবচেয়ে বড় উন্নতি আসবে?\n৩. পরবর্তী ১০টি trade-এ শুধু একটি উন্নতির লক্ষ্য বেছে নাও।`,
-      );
+  useEffect(() => {
+    try {
+      // Strip heavy base64 images before persisting so localStorage stays lightweight
+      const persistable = messages.slice(-24).map((m) => ({
+        ...m,
+        imageDataUrl: undefined,
+      }));
+      localStorage.setItem(CHAT_KEY, JSON.stringify(persistable));
+    } catch {
+      // ignore
     }
-    setSourceLabel("Local preview (Render API pending)");
-    setLoading(false);
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, loading]);
+
+  async function handleImageFile(file: File | undefined) {
+    if (!file || !file.type.startsWith("image/")) return;
+    try {
+      const dataUrl = await fileToCompressedDataUrl(file);
+      setAttachedImage(dataUrl);
+      textareaRef.current?.focus();
+    } catch {
+      // ignore invalid file
+    }
+  }
+
+  function handlePaste(e: ClipboardEvent<HTMLTextAreaElement>) {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const item of Array.from(items)) {
+      if (item.type.startsWith("image/")) {
+        e.preventDefault();
+        const file = item.getAsFile();
+        if (file) void handleImageFile(file);
+        break;
+      }
+    }
+  }
+
+  async function sendMessage(overrideText?: string, overrideImage?: string | null) {
+    const text = (overrideText ?? input).trim();
+    const img = overrideImage !== undefined ? overrideImage : attachedImage;
+    if ((!text && !img) || loading) return;
+
+    const userMsg: ChatMsg = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content:
+        text ||
+        (locale === "bn"
+          ? "এই স্ক্রিনশটটি সহজ বাংলায় ব্যাখ্যা করো।"
+          : "Explain this screenshot in clear Bangla."),
+      imageDataUrl: img ?? undefined,
+    };
+
+    const nextHistory = [...messages, userMsg];
+    setMessages(nextHistory);
+    setInput("");
+    setAttachedImage(null);
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: nextHistory.map((m) => ({
+            role: m.role,
+            content: m.content,
+            imageDataUrl: m.imageDataUrl,
+          })),
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        reply?: string;
+        model?: string;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok || !data.reply) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content: data.error ?? "AI উত্তর দিতে পারেনি। আবার চেষ্টা করো।",
+            error: true,
+          },
+        ]);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content: data.reply!,
+            model: data.model,
+          },
+        ]);
+      }
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: "সার্ভারের সাথে সংযোগ হয়নি। ইন্টারনেট চেক করে আবার চেষ্টা করো।",
+          error: true,
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      void sendMessage();
+    }
+  }
+
+  function sendJournalSummary() {
+    const trades = loadTrades();
+    if (trades.length === 0) {
+      void sendMessage(
+        "আমার জার্নালে এখনো কোনো ট্রেড লগ করা হয়নি। শুরুতে কোন ৫টি নিয়ম মেনে জার্নাল রাখা উচিত বাংলায় সংক্ষেপে বলো।",
+      );
+      return;
+    }
+    const m = calculateBacktestMetrics(trades);
+    const tagCounts: Record<string, number> = {};
+    for (const t of trades) {
+      for (const tag of t.mistake_tags) {
+        tagCounts[tag] = (tagCounts[tag] ?? 0) + 1;
+      }
+    }
+    const summary = JSON.stringify(
+      {
+        totalTrades: m.totalTrades,
+        winRatePct: m.winRatePct,
+        expectancyR: m.expectancyR,
+        maxDrawdownR: m.maxDrawdownR,
+        longestLosingStreak: m.longestLosingStreak,
+        ruleFollowedPct: m.ruleFollowedPct,
+        mistakes: tagCounts,
+      },
+      null,
+      2,
+    );
+    void sendMessage(
+      `আমার ট্রেডিং জার্নালের সারাংশ নিচে দিলাম। ভুলের প্যাটার্ন ও উন্নতির করণীয় সহজ বাংলায় বিশ্লেষণ করো:\n${summary}`,
+    );
+  }
+
+  function newChat() {
+    setMessages([]);
+    setInput("");
+    setAttachedImage(null);
+    try {
+      localStorage.removeItem(CHAT_KEY);
+    } catch {
+      // ignore
+    }
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[12px] font-semibold text-[var(--accent)]">
-          Phase 8 · Groq AI Analysis
-        </span>
-        <h1 className="mt-2 text-[32px] font-bold leading-[38px] tracking-tight">
-          {locale === "bn" ? "AI বিশ্লেষণ" : "AI Analysis"}
-        </h1>
-        <p className="mt-1 text-[14px] text-[var(--label-2)]">
-          {locale === "bn"
-            ? "জার্নাল প্যাটার্ন, সাপ্তাহিক রিপোর্ট ও Strategy Rule পরীক্ষক — কোনো trade advice নয়।"
-            : "Journal patterns, weekly report & rule-doc checker. No trade advice."}
-        </p>
-      </div>
-
-      <div className="flex gap-1.5 overflow-x-auto rounded-2xl border border-[var(--separator)] bg-[var(--surface)] p-1.5">
-        {(
-          [
-            { id: "journal_pattern", label: "Journal Patterns" },
-            { id: "weekly_report", label: "Weekly Report (Day 136)" },
-            { id: "rule_checker", label: "Rule Doc Checker" },
-          ] as const
-        ).map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setKind(t.id)}
-            className={`shrink-0 rounded-xl px-3.5 py-2 text-[13px] font-semibold transition ${
-              kind === t.id
-                ? "bg-[var(--accent-soft)] text-[var(--accent)]"
-                : "text-[var(--label-2)]"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="grouped space-y-4 p-5">
-        <label className="block text-[13px] text-[var(--label-2)]">
-          {kind === "rule_checker"
-            ? "তোমার Strategy Rule Document এখানে পেস্ট করো"
-            : "বিশ্লেষণের জন্য জার্নাল সারসংক্ষেপ (স্বয়ংক্রিয়ভাবে লোড হয়েছে)"}
-        </label>
-        <textarea
-          rows={7}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          className="textarea-field font-mono text-[13px]"
-        />
-        <button
-          type="button"
-          disabled={loading}
-          onClick={runAnalysis}
-          className="btn-primary"
-        >
-          <Sparkles size={16} />
-          <span>{loading ? "বিশ্লেষণ চলছে..." : "Analyze করো"}</span>
-        </button>
-      </div>
-
-      {result && (
-        <div className="grouped p-5">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold">AI Analysis Result</h2>
-            <span className="rounded bg-[var(--surface-2)] px-2 py-0.5 text-[11px] text-[var(--label-3)]">
-              {sourceLabel}
-            </span>
+    <div className="flex min-h-[calc(100vh-140px)] flex-col gap-4">
+      {/* Compact GPT-style Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+            <Sparkles size={20} />
+          </span>
+          <div>
+            <h1 className="text-[22px] font-bold leading-tight tracking-tight">
+              Bounty Hunter AI
+            </h1>
+            <p className="text-[12px] text-[var(--label-2)]">
+              Vision Screenshot Mentor · বাংলায় চার্ট ও জার্নাল ব্যাখ্যা
+            </p>
           </div>
-          <p className="whitespace-pre-line text-[14px] leading-relaxed text-[var(--label)]">
-            {result}
-          </p>
         </div>
-      )}
 
-      <div className="flex items-start gap-2 rounded-xl border border-[var(--separator)] bg-[var(--surface)] px-4 py-3 text-[12px] text-[var(--label-3)]">
-        <AlertTriangle size={15} className="mt-0.5 shrink-0 text-[var(--caution)]" />
+        {messages.length > 0 && (
+          <button
+            type="button"
+            onClick={newChat}
+            className="btn-secondary h-9 gap-1.5 text-[12.5px]"
+          >
+            <SquarePen size={14} />
+            <span>New Chat</span>
+          </button>
+        )}
+      </div>
+
+      {/* Scrollable Chat Thread */}
+      <div className="grouped flex flex-1 flex-col p-4 md:p-5">
+        {messages.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
+              <Sparkles size={28} />
+            </div>
+            <h2 className="mt-4 text-[20px] font-bold">
+              {locale === "bn"
+                ? "স্ক্রিনশট দাও বা বাংলায় জিজ্ঞেস করো"
+                : "Upload a screenshot or ask in Bangla"}
+            </h2>
+            <p className="mt-1.5 max-w-md text-[13.5px] text-[var(--label-2)]">
+              যেকোনো চার্ট বা ট্রেডের স্ক্রিনশট আপলোড (বা সরাসরি <kbd className="rounded bg-[var(--surface-2)] px-1.5 py-0.5 text-[11px]">Ctrl+V</kbd> পেস্ট) করলে সহজ বাংলায় স্ট্রাকচার, রিস্ক ও ভুল বিশ্লেষণ করে দেবে।
+            </p>
+
+            <div className="mt-6 grid w-full max-w-2xl gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="flex items-start gap-3 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] p-3.5 text-left transition hover:bg-white/[0.1]"
+              >
+                <ImagePlus size={18} className="mt-0.5 shrink-0 text-[var(--accent)]" />
+                <div>
+                  <div className="text-[13.5px] font-semibold">চার্ট স্ক্রিনশট বিশ্লেষণ</div>
+                  <div className="mt-0.5 text-[12px] text-[var(--label-3)]">
+                    ছবি আপলোড করে Trend, S/R ও রিস্ক বুঝে নাও
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={sendJournalSummary}
+                className="flex items-start gap-3 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] p-3.5 text-left transition hover:bg-white/[0.1]"
+              >
+                <BarChart3 size={18} className="mt-0.5 shrink-0 text-[var(--positive)]" />
+                <div>
+                  <div className="text-[13.5px] font-semibold">জার্নাল প্যাটার্ন বিশ্লেষণ</div>
+                  <div className="mt-0.5 text-[12px] text-[var(--label-3)]">
+                    তোমার লগ করা ট্রেডের ভুল ও উন্নতি খোঁজো
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  void sendMessage(
+                    "একটা ভালো Risk:Reward ও Position Sizing নিয়ম সহজ বাংলায় উদাহরণসহ বুঝিয়ে দাও ($15 ও $100 ব্যালেন্সের জন্য)।",
+                  )
+                }
+                className="flex items-start gap-3 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] p-3.5 text-left transition hover:bg-white/[0.1]"
+              >
+                <Sparkles size={18} className="mt-0.5 shrink-0 text-[var(--info)]" />
+                <div>
+                  <div className="text-[13.5px] font-semibold">মানি ম্যানেজমেন্ট বুঝো</div>
+                  <div className="mt-0.5 text-[12px] text-[var(--label-3)]">
+                    ছোট ব্যালেন্স বাঁচিয়ে ট্রেড করার নিয়ম
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  void sendMessage(
+                    "BOS, CHoCH, FVG এবং Liquidity Sweep — এই ৪টা কনসেপ্ট একদম সহজ বাংলায় উদাহরণসহ ব্যাখ্যা করো।",
+                  )
+                }
+                className="flex items-start gap-3 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] p-3.5 text-left transition hover:bg-white/[0.1]"
+              >
+                <BookOpen size={18} className="mt-0.5 shrink-0 text-[var(--caution)]" />
+                <div>
+                  <div className="text-[13.5px] font-semibold">SMC / Price Action শিখো</div>
+                  <div className="mt-0.5 text-[12px] text-[var(--label-3)]">
+                    BOS, CHoCH, FVG ও Liquidity সহজ ব্যাখ্যা
+                  </div>
+                </div>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-1 flex-col gap-4 overflow-y-auto pb-2">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+              >
+                {msg.role === "assistant" && (
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+                    <Sparkles size={15} />
+                  </div>
+                )}
+
+                <div
+                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-[14px] ${
+                    msg.role === "user"
+                      ? "bg-[var(--accent)] text-white"
+                      : msg.error
+                        ? "border border-[var(--negative)]/40 bg-[var(--negative-soft)] text-[var(--negative)]"
+                        : "border border-[var(--separator)] bg-[var(--surface-2)] text-[var(--label)]"
+                  }`}
+                >
+                  {msg.imageDataUrl && (
+                    <img
+                      src={msg.imageDataUrl}
+                      alt="Uploaded screenshot"
+                      className="mb-2.5 max-h-64 w-auto rounded-xl object-contain"
+                    />
+                  )}
+                  <div className="space-y-0.5">
+                    {renderFormattedText(msg.content)}
+                  </div>
+                  {msg.model && (
+                    <div className="mt-2 border-t border-[var(--separator)] pt-1.5 text-[10.5px] text-[var(--label-3)]">
+                      {msg.model}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+
+            {loading && (
+              <div className="flex items-start gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+                  <Sparkles size={15} className="animate-pulse" />
+                </div>
+                <div className="rounded-2xl border border-[var(--separator)] bg-[var(--surface-2)] px-4 py-3 text-[13.5px] text-[var(--label-2)]">
+                  বিশ্লেষণ করছি...
+                </div>
+              </div>
+            )}
+            <div ref={bottomRef} />
+          </div>
+        )}
+
+        {/* GPT-style Composer Bar */}
+        <div className="mt-4 border-t border-[var(--separator)] pt-3">
+          {attachedImage && (
+            <div className="mb-2.5 inline-flex items-start gap-2 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] p-1.5">
+              <img
+                src={attachedImage}
+                alt="Preview"
+                className="h-16 w-auto rounded-lg object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => setAttachedImage(null)}
+                aria-label="Remove image"
+                className="rounded-lg bg-black/60 p-1 text-white hover:bg-black/80"
+              >
+                <X size={13} />
+              </button>
+            </div>
+          )}
+
+          <div className="flex items-end gap-2 rounded-xl border border-[var(--separator)] bg-[var(--surface-2)] p-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="hidden"
+              onChange={(e) => {
+                void handleImageFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              title="স্ক্রিনশট আপলোড করো"
+              className="no-focus-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[var(--label-2)] transition hover:bg-white/[0.1] hover:text-[var(--label)]"
+            >
+              <ImagePlus size={19} />
+            </button>
+
+            <textarea
+              ref={textareaRef}
+              rows={1}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              onPaste={handlePaste}
+              placeholder="স্ক্রিনশট পেস্ট করো (Ctrl+V) বা বাংলায় প্রশ্ন লিখো..."
+              className="no-focus-ring max-h-36 min-h-[36px] flex-1 resize-none bg-transparent py-1.5 text-[14px] text-[var(--label)] outline-none placeholder:text-[var(--label-3)]"
+            />
+
+            <button
+              type="button"
+              disabled={loading || (!input.trim() && !attachedImage)}
+              onClick={() => void sendMessage()}
+              className="btn-primary h-9 w-9 shrink-0 px-0"
+              aria-label="Send message"
+            >
+              <Send size={16} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-start gap-2 rounded-xl border border-[var(--separator)] bg-[var(--surface)] px-4 py-2.5 text-[11.5px] text-[var(--label-3)]">
+        <AlertTriangle size={14} className="mt-0.5 shrink-0 text-[var(--caution)]" />
         <p>
-          আউটপুট শুধু বিশ্লেষণ ও প্রতিফলনের প্রশ্ন — কোনো trade signal বা আর্থিক পরামর্শ নয়।
+          আউটপুট শুধু শিক্ষামূলক বিশ্লেষণ ও রিভিউয়ের জন্য — কোনো Buy/Sell সিগন্যাল বা আর্থিক পরামর্শ নয়।
         </p>
       </div>
     </div>
