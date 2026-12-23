@@ -102,10 +102,6 @@ export default function AdminLoginPage() {
             {locale === "bn" ? "Admin Panel-এ প্রবেশ করো" : "Open Admin Panel"}
           </button>
         </form>
-
-        <p className="mt-5 text-center text-[11px] text-[#636366] tabular">
-          admin@bountyhunter.app · admin123
-        </p>
       </div>
 
       <footer className="text-center text-[11px] text-[#636366]">

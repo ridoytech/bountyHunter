@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { loginLocal, signupLocal } from "@/lib/auth-store";
@@ -252,16 +251,6 @@ export default function LoginPage() {
               {locale === "bn" ? "Google দিয়ে চালিয়ে যাও" : "Continue with Google"}
             </span>
           </button>
-        </div>
-
-        <div className="mt-5 flex flex-col items-center gap-1.5 text-center text-[11px] text-[#636366]">
-          <Link
-            href="/admin/login"
-            className="no-focus-ring font-medium text-[#8e8e93] hover:text-white hover:underline"
-          >
-            {locale === "bn" ? "Admin Panel-এ লগইন করো →" : "Sign in to Admin Panel →"}
-          </Link>
-          <span className="tabular">Admin: admin@bountyhunter.app · admin123</span>
         </div>
       </div>
 
