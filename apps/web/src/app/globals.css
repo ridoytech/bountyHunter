@@ -1,60 +1,64 @@
 @import "tailwindcss";
 
 :root {
-  /* Exact UI_GUIDE.md §2 Dark Mode tokens (default) */
-  --bg: #000000;
-  --surface: #1c1c1e;
-  --surface-2: #2c2c2e;
-  --surface-glass: rgba(28, 28, 30, 0.72);
+  /* Bounty Hunter — Trading Terminal Dark Theme (Obsidian + Bull Emerald) */
+  --bg: #080b10;
+  --surface: #0f141c;
+  --surface-2: #171e29;
+  --surface-glass: rgba(11, 15, 22, 0.84);
 
   /* text */
-  --label: #f5f5f7;
-  --label-2: #aeaeb2;
-  --label-3: #8e8e93;
-  --separator: rgba(84, 84, 88, 0.55);
+  --label: #f1f5f9;
+  --label-2: #94a3b8;
+  --label-3: #64748b;
+  --separator: rgba(148, 163, 184, 0.14);
 
-  /* accent (single — Apple blue) */
-  --accent: #0a84ff;
-  --accent-press: #409cff;
-  --accent-soft: rgba(10, 132, 255, 0.2);
+  /* accent (Trading Bull Emerald) */
+  --accent: #10b981;
+  --accent-press: #34d399;
+  --accent-soft: rgba(16, 185, 129, 0.15);
 
-  /* semantic */
-  --positive: #30d158;
-  --negative: #ff453a;
-  --caution: #ff9f0a;
-  --info: #0a84ff;
-  --positive-soft: rgba(48, 209, 88, 0.16);
-  --negative-soft: rgba(255, 69, 58, 0.16);
-  --caution-soft: rgba(255, 159, 10, 0.16);
+  /* semantic trading palette */
+  --positive: #22c55e;
+  --negative: #f43f5e;
+  --caution: #f59e0b;
+  --info: #38bdf8;
+  --positive-soft: rgba(34, 197, 94, 0.14);
+  --negative-soft: rgba(244, 63, 94, 0.14);
+  --caution-soft: rgba(245, 158, 11, 0.14);
+  --info-soft: rgba(56, 189, 248, 0.14);
 
-  /* Dark mode uses surface elevation, no shadows */
-  --shadow-card: none;
+  /* Crisp terminal panel elevation */
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset,
+    0 10px 28px -14px rgba(0, 0, 0, 0.65);
 }
 
 :root[data-theme="light"] {
-  --bg: #f5f5f7;
+  --bg: #f1f5f9;
   --surface: #ffffff;
-  --surface-2: #f2f2f7;
-  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-2: #e2e8f0;
+  --surface-glass: rgba(255, 255, 255, 0.82);
 
-  --label: #1d1d1f;
-  --label-2: #6e6e73;
-  --label-3: #8e8e93;
-  --separator: rgba(60, 60, 67, 0.16);
+  --label: #0f172a;
+  --label-2: #475569;
+  --label-3: #64748b;
+  --separator: rgba(15, 23, 42, 0.1);
 
-  --accent: #0a84ff;
-  --accent-press: #0070e0;
-  --accent-soft: rgba(10, 132, 255, 0.12);
+  --accent: #059669;
+  --accent-press: #047857;
+  --accent-soft: rgba(5, 150, 105, 0.12);
 
-  --positive: #248a3d;
-  --negative: #d70015;
-  --caution: #b25000;
-  --info: #0a84ff;
-  --positive-soft: rgba(36, 138, 61, 0.12);
-  --negative-soft: rgba(215, 0, 21, 0.1);
-  --caution-soft: rgba(178, 80, 0, 0.12);
+  --positive: #16a34a;
+  --negative: #e11d48;
+  --caution: #d97706;
+  --info: #0284c7;
+  --positive-soft: rgba(22, 163, 74, 0.12);
+  --negative-soft: rgba(225, 29, 72, 0.1);
+  --caution-soft: rgba(217, 119, 6, 0.12);
+  --info-soft: rgba(2, 132, 199, 0.12);
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05),
+    0 8px 24px -10px rgba(15, 23, 42, 0.08);
 }
 
 @theme inline {
@@ -86,6 +90,20 @@ body {
   overflow-x: hidden;
 }
 
+:root:not([data-theme="light"]) body {
+  background-image: radial-gradient(
+      ellipse 75% 38% at 55% -12%,
+      rgba(16, 185, 129, 0.08),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 50% 30% at 100% 0%,
+      rgba(56, 189, 248, 0.05),
+      transparent 60%
+    );
+  background-attachment: fixed;
+}
+
 html[lang="bn"],
 [lang="bn"] {
   font-family: var(--font-bengali), var(--font-latin), -apple-system,
@@ -113,10 +131,11 @@ html[lang="en"],
   }
 }
 
-/* iOS Inset Grouped List: fill contrast & space, NO heavy borders */
+/* Trading Terminal Panel Card: crisp 1px slate hairline + subtle elevation */
 .grouped {
   background: var(--surface);
-  border-radius: 20px;
+  border: 1px solid var(--separator);
+  border-radius: 16px;
   box-shadow: var(--shadow-card);
   overflow: hidden;
 }
@@ -153,7 +172,7 @@ html[lang="en"],
   display: none;
 }
 
-/* Sleek Apple-style Buttons */
+/* Sleek Trading Buttons */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -163,15 +182,16 @@ html[lang="en"],
   padding: 0 16px;
   border-radius: 10px;
   background: var(--accent);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #ffffff;
   font-weight: 600;
   font-size: 13.5px;
-  transition: transform 120ms ease, background 120ms ease, opacity 120ms ease;
+  transition: transform 120ms ease, background 120ms ease, opacity 120ms ease, filter 120ms ease;
   cursor: pointer;
 }
 
 .btn-primary:hover {
-  background: var(--accent-press);
+  filter: brightness(1.08);
 }
 
 .btn-primary:active {
@@ -263,7 +283,7 @@ input[type="number"] {
 }
 
 :focus-visible:not(.no-focus-ring) {
-  outline: 3px solid rgba(10, 132, 255, 0.4);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 

@@ -187,53 +187,61 @@ export default function TodayPage() {
         </div>
       </div>
 
-      {/* Stat strip with subtle Apple icon accents */}
+      {/* Stat strip with trading semantic color coding */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="grouped p-4">
+        <div className="grouped border-t-2 border-t-[var(--info)] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] text-[var(--label-2)]">
+            <span className="text-[12px] font-medium text-[var(--label-2)]">
               {locale === "bn" ? "সম্পন্ন দিন" : "Days Done"}
             </span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--info-soft)] text-[var(--info)]">
               <Target size={14} />
             </span>
           </div>
-          <div className="mt-1.5 text-[24px] font-bold tabular">
+          <div className="mt-1.5 text-[24px] font-bold tabular text-[var(--label)]">
             {completedDaysCount}
             <span className="text-[13px] font-normal text-[var(--label-3)]">/140</span>
           </div>
         </div>
 
-        <div className="grouped p-4">
+        <div className="grouped border-t-2 border-t-[var(--positive)] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] text-[var(--label-2)]">
+            <span className="text-[12px] font-medium text-[var(--label-2)]">
               {locale === "bn" ? "চলতি সপ্তাহ" : "Week Progress"}
             </span>
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--positive-soft)] text-[var(--positive)]">
               <Flame size={14} />
             </span>
           </div>
-          <div className="mt-1.5 text-[24px] font-bold tabular">
+          <div className="mt-1.5 text-[24px] font-bold tabular text-[var(--positive)]">
             {weekDoneCount}
             <span className="text-[13px] font-normal text-[var(--label-3)]">/7</span>
           </div>
         </div>
 
-        <div className="grouped p-4">
+        <div className="grouped border-t-2 border-t-[var(--caution)] p-4">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] text-[var(--label-2)]">
+            <span className="text-[12px] font-medium text-[var(--label-2)]">
               {locale === "bn" ? "জার্নাল ট্রেড" : "Journal Trades"}
             </span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--caution-soft)] text-[var(--caution)]">
               <BookOpen size={14} />
             </span>
           </div>
-          <div className="mt-1.5 text-[24px] font-bold tabular">{tradeCount}</div>
+          <div className="mt-1.5 text-[24px] font-bold tabular text-[var(--label)]">{tradeCount}</div>
         </div>
 
-        <div className="grouped p-4">
+        <div
+          className="grouped border-t-2 p-4"
+          style={{
+            borderTopColor:
+              ruleScore !== null && ruleScore >= 90
+                ? "var(--positive)"
+                : "var(--accent)",
+          }}
+        >
           <div className="flex items-center justify-between">
-            <span className="text-[12px] text-[var(--label-2)]">
+            <span className="text-[12px] font-medium text-[var(--label-2)]">
               {locale === "bn" ? "নিয়ম মানা" : "Rules Followed"}
             </span>
             <span
@@ -242,17 +250,17 @@ export default function TodayPage() {
                 background:
                   ruleScore !== null && ruleScore >= 90
                     ? "var(--positive-soft)"
-                    : "var(--caution-soft)",
+                    : "var(--accent-soft)",
                 color:
                   ruleScore !== null && ruleScore >= 90
                     ? "var(--positive)"
-                    : "var(--caution)",
+                    : "var(--accent)",
               }}
             >
               <ShieldCheck size={14} />
             </span>
           </div>
-          <div className="mt-1.5 text-[24px] font-bold tabular">
+          <div className="mt-1.5 text-[24px] font-bold tabular text-[var(--label)]">
             {ruleScore !== null ? `${ruleScore}%` : "—"}
           </div>
         </div>
@@ -390,9 +398,11 @@ export default function TodayPage() {
       <SessionClock />
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Link href="/roadmap" className="grouped flex items-center justify-between p-4 transition hover:bg-[var(--surface-2)]/60">
+        <Link href="/roadmap" className="grouped flex items-center justify-between p-4 transition hover:border-[var(--accent)]/40 hover:bg-[var(--surface-2)]/50">
           <div className="flex items-center gap-3">
-            <Map size={20} className="text-[var(--accent)]" />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+              <Map size={19} />
+            </span>
             <div>
               <div className="text-[15px] font-semibold">
                 {locale === "bn" ? "২০ সপ্তাহের ম্যাপ" : "20-Week Roadmap"}
@@ -405,13 +415,18 @@ export default function TodayPage() {
           <ArrowRight size={16} className="text-[var(--label-3)]" />
         </Link>
 
-        <Link href="/tools" className="grouped flex items-center justify-between p-4 transition hover:bg-[var(--surface-2)]/60">
-          <div>
-            <div className="text-[15px] font-semibold">
-              {locale === "bn" ? "অটো ক্যালকুলেটর" : "Risk Calculators"}
-            </div>
-            <div className="text-[13px] text-[var(--label-2)]">
-              {locale === "bn" ? "Position size, Margin, RR, Expectancy" : "Position size, Margin, RR, Expectancy"}
+        <Link href="/tools" className="grouped flex items-center justify-between p-4 transition hover:border-[var(--info)]/40 hover:bg-[var(--surface-2)]/50">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--info-soft)] text-[var(--info)]">
+              <Target size={19} />
+            </span>
+            <div>
+              <div className="text-[15px] font-semibold">
+                {locale === "bn" ? "অটো ক্যালকুলেটর" : "Risk Calculators"}
+              </div>
+              <div className="text-[13px] text-[var(--label-2)]">
+                {locale === "bn" ? "Position size, Margin, RR, Expectancy" : "Position size, Margin, RR, Expectancy"}
+              </div>
             </div>
           </div>
           <ArrowRight size={16} className="text-[var(--label-3)]" />
