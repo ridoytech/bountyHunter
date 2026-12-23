@@ -2,10 +2,10 @@
 
 import {
   AlertTriangle,
+  ArrowUp,
   BarChart3,
   BookOpen,
   ImagePlus,
-  Send,
   Sparkles,
   SquarePen,
   X,
@@ -498,10 +498,10 @@ export default function AiPage() {
               type="button"
               disabled={loading || (!input.trim() && !attachedImage)}
               onClick={() => void sendMessage()}
-              className="btn-primary h-9 w-9 shrink-0 px-0"
+              className="no-focus-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] transition hover:brightness-110 active:scale-95 disabled:opacity-40"
               aria-label="Send message"
             >
-              <Send size={16} />
+              <ArrowUp size={18} strokeWidth={2.4} />
             </button>
           </div>
         </div>
