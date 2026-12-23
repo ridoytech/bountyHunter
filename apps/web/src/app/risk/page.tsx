@@ -7,6 +7,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Sparkles,
+  Target,
   TrendingDown,
   TrendingUp,
   Undo2,
@@ -16,8 +17,6 @@ import { NumberStepper } from "@/components/ui/number-stepper";
 import { useAppLocale } from "@/components/providers";
 
 type MarketMode = "binary" | "forex";
-type SizingMode = "dynamic_pct" | "flat";
-type RiskUnit = "auto" | "pct" | "usd";
 
 interface SessionTrade {
   num: number;
@@ -28,22 +27,28 @@ interface SessionTrade {
   time: string;
 }
 
+interface ProjectedStep {
+  tradeNum: number;
+  stake: number;
+  winProfit: number;
+  projectedBalance: number;
+}
+
 interface SessionState {
   date: string;
   mode: MarketMode;
-  sizing: SizingMode;
-  riskUnit: RiskUnit;
   startBalance: number;
   targetBalance: number;
-  stopLossAmount: number;
-  riskPct: number;
-  riskUsd: number;
   payoutPct: number;
   rr: number;
+  winRatePct: number;
+  manualMode: boolean;
+  manualStopLoss: number;
+  manualStake: number;
   trades: SessionTrade[];
 }
 
-const SESSION_KEY = "bh-live-mm-session-v1";
+const SESSION_KEY = "bh-live-mm-v2";
 
 function getDhakaToday(): { iso: string; label: string } {
   const now = new Date();
@@ -62,6 +67,10 @@ function getDhakaToday(): { iso: string; label: string } {
   return { iso, label };
 }
 
+function roundQuarter(n: number): number {
+  return Math.max(0.5, Math.round(n * 4) / 4);
+}
+
 export default function RiskPlanPage() {
   const { locale } = useAppLocale();
   const today = getDhakaToday();
@@ -69,15 +78,14 @@ export default function RiskPlanPage() {
   const [state, setState] = useState<SessionState>({
     date: today.iso,
     mode: "binary",
-    sizing: "dynamic_pct",
-    riskUnit: "auto",
     startBalance: 15,
     targetBalance: 30,
-    stopLossAmount: 5,
-    riskPct: 5,
-    riskUsd: 1.5,
-    payoutPct: 85,
+    payoutPct: 90,
     rr: 2,
+    winRatePct: 60,
+    manualMode: false,
+    manualStopLoss: 3,
+    manualStake: 1,
     trades: [],
   });
 
@@ -112,110 +120,139 @@ export default function RiskPlanPage() {
     return state.trades[state.trades.length - 1]!.balanceAfter;
   }, [state.startBalance, state.trades]);
 
-  const stopFloor = Math.max(0, state.startBalance - state.stopLossAmount);
-  const targetHit = currentBalance >= state.targetBalance;
-  const stopLossHit = currentBalance <= stopFloor;
-  const sessionEnded = targetHit || stopLossHit;
+  // AUTO daily stop-loss & stake computed purely from Balance & Target
+  const autoPlan = useMemo(() => {
+    const startBal = Math.max(1, state.startBalance);
+    const goalBal = Math.max(startBal + 1, state.targetBalance);
 
-  const netPnl = currentBalance - state.startBalance;
-  const remainingToGoal = Math.max(0, state.targetBalance - currentBalance);
-  const remainingLossBuffer = Math.max(0, currentBalance - stopFloor);
+    // Safe auto daily stop-loss: ~20% for micro accounts (<$30), ~12% for <$100, ~6% for larger
+    const slPct = startBal < 30 ? 0.2 : startBal < 100 ? 0.12 : 0.06;
+    const autoStopLoss = Number(Math.max(1, roundQuarter(startBal * slPct)).toFixed(2));
 
-  const effectivePct = useMemo(() => {
-    if (state.riskUnit === "pct") return state.riskPct;
-    if (state.riskUnit === "usd") {
-      return state.startBalance > 0
-        ? Number(((state.riskUsd / state.startBalance) * 100).toFixed(2))
-        : 5;
-    }
-    return 5;
-  }, [state.riskUnit, state.riskPct, state.riskUsd, state.startBalance]);
+    const stopLossAmount = state.manualMode
+      ? Math.max(0.5, state.manualStopLoss)
+      : autoStopLoss;
 
-  const suggestion = useMemo(() => {
-    let rawStake: number;
-    if (state.riskUnit === "auto") {
-      // Auto-suggest: ensure at least 4 losses fit in Stop-Loss buffer & cap per-trade % safely
-      const capPct = currentBalance < 50 ? 0.08 : currentBalance < 200 ? 0.05 : 0.03;
-      const byBalance = currentBalance * capPct;
-      const byLossBuffer = remainingLossBuffer / 4;
-      const autoRaw = Math.min(byBalance, byLossBuffer);
-      rawStake = Math.max(1, Math.round(autoRaw * 4) / 4); // clean $0.25 steps, min $1
-    } else if (state.riskUnit === "usd") {
-      rawStake =
-        state.sizing === "dynamic_pct"
-          ? (currentBalance * effectivePct) / 100
-          : state.riskUsd;
-    } else {
-      rawStake =
-        state.sizing === "dynamic_pct"
-          ? (currentBalance * state.riskPct) / 100
-          : (state.startBalance * state.riskPct) / 100;
-    }
+    const stopFloor = Number(Math.max(0, startBal - stopLossAmount).toFixed(2));
+    const remainingBuffer = Math.max(0, currentBalance - stopFloor);
+    const remainingToGoal = Math.max(0, goalBal - currentBalance);
 
-    const safeStake = Math.max(
+    // Safe auto stake: dynamic % of current balance, capped so at least 3-4 losses fit in Stop-Loss
+    const baseCapPct = currentBalance < 30 ? 0.08 : currentBalance < 100 ? 0.06 : 0.03;
+    const byBalance = currentBalance * baseCapPct;
+    const byBuffer = remainingBuffer > 0 ? remainingBuffer / 3.5 : 0.5;
+    const autoStake = Math.max(
       0.5,
-      Math.min(Number(rawStake.toFixed(2)), Number(remainingLossBuffer.toFixed(2))),
+      Math.min(roundQuarter(Math.min(byBalance, byBuffer)), remainingBuffer > 0 ? remainingBuffer : 0.5),
     );
 
-    const winProfit =
-      state.mode === "binary"
-        ? Number((safeStake * (state.payoutPct / 100)).toFixed(2))
-        : Number((safeStake * state.rr).toFixed(2));
+    const nextStake = state.manualMode
+      ? Math.max(0.5, Math.min(state.manualStake, remainingBuffer > 0 ? remainingBuffer : state.manualStake))
+      : Number(autoStake.toFixed(2));
 
-    const lastTrade = state.trades[state.trades.length - 1];
-    let reasonBn = `Auto সাজেশন: $${state.startBalance} ব্যালেন্স ও $${state.stopLossAmount} Loss Limit অনুযায়ী ১ম ট্রেড $${safeStake.toFixed(2)} নিলে টানা ৪ বার লস সামলাতে পারবে।`;
-    let reasonEn = `Auto-suggested 1st trade: $${safeStake.toFixed(2)} keeps a 4-loss safety buffer inside your $${state.stopLossAmount} stop-loss.`;
+    const winMultiplier = state.mode === "binary" ? state.payoutPct / 100 : state.rr;
+    const winProfit = Number((nextStake * winMultiplier).toFixed(2));
 
-    if (lastTrade) {
-      if (lastTrade.outcome === "win") {
-        reasonBn =
-          state.sizing === "dynamic_pct" || state.riskUnit === "auto"
-            ? `আগের ট্রেডে +$${lastTrade.pnl.toFixed(2)} লাভ হয়েছে! নতুন ব্যালেন্স ($${currentBalance.toFixed(2)}) অনুযায়ী পরের ট্রেড $${safeStake.toFixed(2)}।`
-            : `আগের ট্রেডে লাভ হয়েছে। ফ্ল্যাট মোডে একই $${safeStake.toFixed(2)} নাও।`;
-        reasonEn = `Last trade won +$${lastTrade.pnl.toFixed(2)}. Next suggested stake is $${safeStake.toFixed(2)}.`;
-      } else {
-        reasonBn =
-          state.sizing === "dynamic_pct" || state.riskUnit === "auto"
-            ? `আগের ট্রেডে -$${Math.abs(lastTrade.pnl).toFixed(2)} লস হয়েছে। ব্যালেন্স বাঁচাতে পরের ট্রেড $${safeStake.toFixed(2)} করা হলো (ডাবল করবে না)।`
-            : `আগের ট্রেডে লস হয়েছে। একই ফ্ল্যাট $${safeStake.toFixed(2)} নাও।`;
-        reasonEn = `Last trade lost -$${Math.abs(lastTrade.pnl).toFixed(2)}. Safe next stake is $${safeStake.toFixed(2)}.`;
+    // Breakeven & Expectancy math
+    const winProb = Math.min(0.95, Math.max(0.1, state.winRatePct / 100));
+    const breakevenWr = Number(((1 / (1 + winMultiplier)) * 100).toFixed(1));
+    const expectedGainPerDollar = winProb * winMultiplier - (1 - winProb); // e.g., 0.6*0.9 - 0.4 = +0.14 per $1
+
+    // Fastest case: straight consecutive wins (compounding dynamically)
+    let simBal = currentBalance;
+    let straightWinsNeeded = 0;
+    const projectedSteps: ProjectedStep[] = [];
+    while (simBal < goalBal && straightWinsNeeded < 60) {
+      const cap = simBal < 30 ? 0.08 : simBal < 100 ? 0.06 : 0.03;
+      const s = state.manualMode
+        ? Math.max(0.5, state.manualStake)
+        : Math.max(0.5, roundQuarter(simBal * cap));
+      const p = Number((s * winMultiplier).toFixed(2));
+      simBal = Number((simBal + p).toFixed(2));
+      straightWinsNeeded += 1;
+      if (projectedSteps.length < 12) {
+        projectedSteps.push({
+          tradeNum: state.trades.length + straightWinsNeeded,
+          stake: Number(s.toFixed(2)),
+          winProfit: p,
+          projectedBalance: Math.min(goalBal, simBal),
+        });
       }
     }
 
-    const estWinsNeeded =
-      winProfit > 0 ? Math.max(1, Math.ceil(remainingToGoal / winProfit)) : 0;
+    // Realistic expected trades using user's winRate%
+    const stakePctOfBal = currentBalance > 0 ? nextStake / currentBalance : 0.05;
+    const expectedGrowthPerTrade = stakePctOfBal * expectedGainPerDollar;
+    let estTotalTrades: number | null = null;
+    let estWins: number | null = null;
+    let estLosses: number | null = null;
+
+    if (remainingToGoal <= 0) {
+      estTotalTrades = 0;
+      estWins = 0;
+      estLosses = 0;
+    } else if (expectedGrowthPerTrade > 0.0005) {
+      estTotalTrades = Math.ceil(
+        Math.log(goalBal / Math.max(1, currentBalance)) /
+          Math.log(1 + expectedGrowthPerTrade),
+      );
+      estWins = Math.ceil(estTotalTrades * winProb);
+      estLosses = Math.max(0, estTotalTrades - estWins);
+    }
+
     const lossesUntilStop =
-      safeStake > 0 ? Math.max(1, Math.floor(remainingLossBuffer / safeStake)) : 0;
+      nextStake > 0 ? Math.max(0, Math.floor(remainingBuffer / nextStake)) : 0;
 
     return {
-      stake: safeStake,
+      startBal,
+      goalBal,
+      stopLossAmount,
+      stopFloor,
+      remainingBuffer,
+      remainingToGoal,
+      nextStake,
       winProfit,
-      reasonBn,
-      reasonEn,
-      estWinsNeeded,
+      breakevenWr,
+      expectedGainPerDollar,
+      straightWinsNeeded,
+      estTotalTrades,
+      estWins,
+      estLosses,
       lossesUntilStop,
+      projectedSteps,
     };
   }, [
     currentBalance,
-    effectivePct,
-    remainingLossBuffer,
-    remainingToGoal,
+    state.manualMode,
+    state.manualStake,
+    state.manualStopLoss,
     state.mode,
     state.payoutPct,
-    state.riskPct,
-    state.riskUnit,
-    state.riskUsd,
     state.rr,
-    state.sizing,
     state.startBalance,
-    state.stopLossAmount,
-    state.trades,
+    state.targetBalance,
+    state.trades.length,
+    state.winRatePct,
   ]);
+
+  const targetHit = currentBalance >= state.targetBalance;
+  const stopLossHit = currentBalance <= autoPlan.stopFloor;
+  const sessionEnded = targetHit || stopLossHit;
+  const netPnl = currentBalance - state.startBalance;
+  const progressPct = useMemo(() => {
+    const span = state.targetBalance - state.startBalance;
+    if (span <= 0) return 0;
+    return Math.min(
+      100,
+      Math.max(0, Math.round(((currentBalance - state.startBalance) / span) * 100)),
+    );
+  }, [currentBalance, state.startBalance, state.targetBalance]);
 
   function recordOutcome(outcome: "win" | "loss") {
     if (sessionEnded) return;
-    const stake = suggestion.stake;
-    const pnl = outcome === "win" ? suggestion.winProfit : -Number(stake.toFixed(2));
+    const stake = autoPlan.nextStake;
+    const pnl =
+      outcome === "win" ? autoPlan.winProfit : -Number(stake.toFixed(2));
     const balanceAfter = Number((currentBalance + pnl).toFixed(2));
     const time = new Intl.DateTimeFormat("en-US", {
       timeZone: "Asia/Dhaka",
@@ -248,35 +285,29 @@ export default function RiskPlanPage() {
     update({ date: today.iso, trades: [] });
   }
 
-  const progressPct = useMemo(() => {
-    const span = state.targetBalance - state.startBalance;
-    if (span <= 0) return 0;
-    return Math.min(
-      100,
-      Math.max(0, Math.round(((currentBalance - state.startBalance) / span) * 100)),
-    );
-  }, [currentBalance, state.startBalance, state.targetBalance]);
-
+  const lastTrade = state.trades[state.trades.length - 1];
   const aggressiveTarget =
     state.startBalance > 0 &&
     (state.targetBalance - state.startBalance) / state.startBalance >= 0.5;
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[12px] font-semibold text-[var(--accent)] tabular">
-            {today.label} · Live Session Tracker
+            <Sparkles size={12} />
+            {today.label} · Auto Future Planner
           </span>
           <h1 className="mt-2 text-[28px] font-bold tracking-tight md:text-[32px]">
             {locale === "bn"
-              ? "আজকের ট্রেডিং মানি ম্যানেজমেন্ট"
-              : "Today's Session Money Management"}
+              ? "অটো মানি ম্যানেজমেন্ট ও প্ল্যানার"
+              : "Auto Money Management & Planner"}
           </h1>
           <p className="mt-1 text-[14px] text-[var(--label-2)]">
             {locale === "bn"
-              ? "শুরুর Balance, Target ও Loss Limit বসালেই নিরাপদ ১ম ট্রেড Auto-suggest করবে।"
-              : "Enter your Balance, Target & Loss Limit to get an automatic safe 1st trade size."}
+              ? "শুধু Balance আর Target বসাও — Stop-Loss, ১ম ট্রেড, আর টার্গেট পূরণে মোট কয়টা ট্রেড/win লাগবে সব নিজে থেকেই বের হবে।"
+              : "Enter Balance & Target — Stop-Loss, 1st trade, and full future trade projection are computed automatically."}
           </p>
         </div>
 
@@ -306,225 +337,134 @@ export default function RiskPlanPage() {
         </div>
       </div>
 
-      {/* Session Setup */}
-      <div className="grouped grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
-        <div>
-          <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-            আজকের শুরুর Balance
-          </label>
-          <NumberStepper
-            value={state.startBalance}
-            onChange={(v) => update({ startBalance: v })}
-            step={5}
-            min={1}
-            prefix="$"
-            disabled={state.trades.length > 0}
-          />
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-            আজকের Target Balance
-          </label>
-          <NumberStepper
-            value={state.targetBalance}
-            onChange={(v) => update({ targetBalance: v })}
-            step={5}
-            min={1}
-            prefix="$"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-            আজকে সর্বোচ্চ Loss Limit
-          </label>
-          <NumberStepper
-            value={state.stopLossAmount}
-            onChange={(v) => update({ stopLossAmount: v })}
-            step={1}
-            min={1}
-            prefix="$"
-          />
-        </div>
-
-        {/* Stake / Risk with Auto / % / $ */}
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-[12px] text-[var(--label-2)]">
-              {state.mode === "binary" ? "প্রতি ট্রেডে Stake" : "প্রতি ট্রেডে Risk"}
+      {/* Minimal Setup Inputs (Auto fills Stop-Loss & Stake!) */}
+      <div className="grouped space-y-4 p-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+              আজকের Balance ($)
             </label>
-            <button
-              type="button"
-              onClick={() => {
-                const next: RiskUnit =
-                  state.riskUnit === "auto"
-                    ? "pct"
-                    : state.riskUnit === "pct"
-                      ? "usd"
-                      : "auto";
-                update({ riskUnit: next });
-              }}
-              title="Switch Auto / % / $"
-              className="no-focus-ring inline-flex cursor-pointer items-center gap-1 rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent)] transition hover:opacity-85 active:scale-95"
-            >
-              <span>
-                {state.riskUnit === "auto"
-                  ? "Auto ⇄ %"
-                  : state.riskUnit === "pct"
-                    ? "% ⇄ $"
-                    : "$ ⇄ Auto"}
-              </span>
-            </button>
-          </div>
-          {state.riskUnit === "auto" ? (
-            <div className="flex h-10 items-center justify-between rounded-[12px] bg-[var(--surface-2)] px-3.5 text-[14px] font-semibold tabular">
-              <span className="flex items-center gap-1.5 text-[var(--accent)]">
-                <Sparkles size={14} />
-                Auto Suggest
-              </span>
-              <span className="text-[var(--label)]">${suggestion.stake.toFixed(2)}</span>
-            </div>
-          ) : state.riskUnit === "pct" ? (
             <NumberStepper
-              value={state.riskPct}
-              onChange={(v) => update({ riskPct: v })}
-              step={0.5}
-              min={0.5}
-              max={25}
-              suffix="%"
+              value={state.startBalance}
+              onChange={(v) => update({ startBalance: v })}
+              step={5}
+              min={1}
+              prefix="$"
+              disabled={state.trades.length > 0}
             />
-          ) : (
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+              আজকের Target ($)
+            </label>
             <NumberStepper
-              value={state.riskUsd}
-              onChange={(v) => update({ riskUsd: v })}
-              step={0.5}
-              min={0.5}
-              max={state.startBalance}
+              value={state.targetBalance}
+              onChange={(v) => update({ targetBalance: v })}
+              step={5}
+              min={1}
               prefix="$"
             />
-          )}
-        </div>
+          </div>
 
-        {state.mode === "binary" ? (
+          {state.mode === "binary" ? (
+            <div>
+              <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+                Broker Payout (%)
+              </label>
+              <NumberStepper
+                value={state.payoutPct}
+                onChange={(v) => update({ payoutPct: v })}
+                step={1}
+                min={50}
+                max={100}
+                suffix="%"
+              />
+            </div>
+          ) : (
+            <div>
+              <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+                Risk:Reward
+              </label>
+              <NumberStepper
+                value={state.rr}
+                onChange={(v) => update({ rr: v })}
+                step={0.5}
+                min={0.5}
+                max={10}
+                prefix="1:"
+              />
+            </div>
+          )}
+
           <div>
             <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-              Broker Payout
+              সম্ভাব্য Win Rate (%)
             </label>
             <NumberStepper
-              value={state.payoutPct}
-              onChange={(v) => update({ payoutPct: v })}
-              step={1}
-              min={50}
-              max={100}
+              value={state.winRatePct}
+              onChange={(v) => update({ winRatePct: v })}
+              step={5}
+              min={10}
+              max={95}
               suffix="%"
             />
           </div>
-        ) : (
-          <div>
-            <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-              Risk:Reward
-            </label>
-            <NumberStepper
-              value={state.rr}
-              onChange={(v) => update({ rr: v })}
-              step={0.5}
-              min={0.5}
-              max={10}
-              prefix="1:"
-            />
+        </div>
+
+        {/* Auto vs Manual toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--separator)] pt-3">
+          <div className="text-[12px] text-[var(--label-2)]">
+            {state.manualMode
+              ? "ম্যানুয়াল মোড চালু: নিজের মতো Stop-Loss ও Stake সেট করতে পারবে।"
+              : `Auto Plan চালু: Stop-Loss ($${autoPlan.stopLossAmount.toFixed(2)}) ও ১ম ট্রেড ($${autoPlan.nextStake.toFixed(2)}) নিজে থেকেই ঠিক করা হয়েছে।`}
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              update({
+                manualMode: !state.manualMode,
+                manualStopLoss: autoPlan.stopLossAmount,
+                manualStake: autoPlan.nextStake,
+              })
+            }
+            className="no-focus-ring rounded-lg bg-[var(--accent-soft)] px-3 py-1 text-[12px] font-semibold text-[var(--accent)] hover:opacity-85"
+          >
+            {state.manualMode ? "Auto-তে ফিরে যাও" : "নিজে Edit করো"}
+          </button>
+        </div>
+
+        {state.manualMode && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+                Manual Stop-Loss ($)
+              </label>
+              <NumberStepper
+                value={state.manualStopLoss}
+                onChange={(v) => update({ manualStopLoss: v })}
+                step={0.5}
+                min={0.5}
+                prefix="$"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
+                Manual Stake ($)
+              </label>
+              <NumberStepper
+                value={state.manualStake}
+                onChange={(v) => update({ manualStake: v })}
+                step={0.5}
+                min={0.5}
+                prefix="$"
+              />
+            </div>
           </div>
         )}
-
-        <div>
-          <label className="mb-1.5 block text-[12px] text-[var(--label-2)]">
-            {locale === "bn" ? "ট্রেড সাইজিং নিয়ম" : "Sizing Rule"}
-          </label>
-          <div className="grid h-10 grid-cols-2 gap-1 rounded-[12px] bg-[var(--surface-2)] p-1">
-            <button
-              type="button"
-              onClick={() => update({ sizing: "dynamic_pct" })}
-              className={`no-focus-ring rounded-[8px] text-[12px] font-semibold transition ${
-                state.sizing === "dynamic_pct"
-                  ? "bg-[var(--surface)] text-[var(--label)]"
-                  : "text-[var(--label-3)]"
-              }`}
-            >
-              {locale === "bn" ? "ডাইনামিক %" : "Dynamic %"}
-            </button>
-            <button
-              type="button"
-              onClick={() => update({ sizing: "flat" })}
-              className={`no-focus-ring rounded-[8px] text-[12px] font-semibold transition ${
-                state.sizing === "flat"
-                  ? "bg-[var(--surface)] text-[var(--label)]"
-                  : "text-[var(--label-3)]"
-              }`}
-            >
-              {locale === "bn" ? "ফ্ল্যাট (Fixed)" : "Flat Fixed"}
-            </button>
-          </div>
-        </div>
       </div>
 
-      {aggressiveTarget && (
-        <div className="flex items-start gap-2.5 rounded-2xl bg-[var(--caution-soft)] px-4 py-3 text-[13px] text-[var(--caution)]">
-          <AlertTriangle size={17} className="mt-0.5 shrink-0" />
-          <span>
-            একদিনে {Math.round(((state.targetBalance - state.startBalance) / state.startBalance) * 100)}% লাভের টার্গেট বেশ বড়। নিরাপদ থাকতে ছোট টার্গেট (যেমন ১০%–২০%) রেখে ধাপে ধাপে আগানো ভালো।
-          </span>
-        </div>
-      )}
-
-      {/* Live Status Strip */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-2)]">বর্তমান ব্যালেন্স</div>
-          <div className="mt-1 text-[24px] font-bold tabular">
-            ${currentBalance.toFixed(2)}
-          </div>
-          <div
-            className={`mt-0.5 text-[12px] font-semibold tabular ${
-              netPnl >= 0 ? "text-[var(--positive)]" : "text-[var(--negative)]"
-            }`}
-          >
-            {netPnl >= 0 ? `+$${netPnl.toFixed(2)}` : `-$${Math.abs(netPnl).toFixed(2)}`} আজ
-          </div>
-        </div>
-
-        <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-2)]">আজকের টার্গেট</div>
-          <div className="mt-1 text-[24px] font-bold tabular text-[var(--positive)]">
-            ${state.targetBalance.toFixed(2)}
-          </div>
-          <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
-            বাকি ${remainingToGoal.toFixed(2)} (~{suggestion.estWinsNeeded} win)
-          </div>
-        </div>
-
-        <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-2)]">Stop-Loss সীমা</div>
-          <div className="mt-1 text-[24px] font-bold tabular text-[var(--negative)]">
-            ${stopFloor.toFixed(2)}
-          </div>
-          <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
-            বাফার ${remainingLossBuffer.toFixed(2)} ({suggestion.lossesUntilStop} loss)
-          </div>
-        </div>
-
-        <div className="grouped p-4">
-          <div className="text-[12px] text-[var(--label-2)]">আজকের ট্রেড</div>
-          <div className="mt-1 text-[24px] font-bold tabular">{state.trades.length}</div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]">
-            <div
-              className="h-full rounded-full bg-[var(--positive)] transition-all"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Target Hit / Stop-Loss Hit Banners OR Live Next Trade Assistant */}
+      {/* Big Hero: Next Suggested Trade */}
       {targetHit ? (
         <div className="rounded-[20px] bg-[var(--positive-soft)] p-6 text-center">
           <CheckCircle2 size={32} className="mx-auto mb-2 text-[var(--positive)]" />
@@ -536,21 +476,21 @@ export default function RiskPlanPage() {
           </p>
           <button type="button" onClick={resetSession} className="btn-secondary mt-4">
             <RotateCcw size={14} />
-            <span>নতুন সেশন শুরু করো</span>
+            <span>নতুন সেশন</span>
           </button>
         </div>
       ) : stopLossHit ? (
         <div className="rounded-[20px] bg-[var(--negative-soft)] p-6 text-center">
           <PauseCircle size={32} className="mx-auto mb-2 text-[var(--negative)]" />
           <h2 className="text-[22px] font-bold text-[var(--negative)]">
-            আজকের Stop-Loss (${stopFloor.toFixed(2)}) ছুঁয়েছ — ট্রেডিং বন্ধ!
+            আজকের Stop-Loss (${autoPlan.stopFloor.toFixed(2)}) ছুঁয়েছ — ট্রেডিং বন্ধ!
           </h2>
           <p className="mt-1 text-[14px] text-[var(--label-2)]">
-            একদিনে লস রিকভার করতে গিয়ে একাউন্ট জিরো করবে না। আজ বিশ্রাম নাও, আগামীকাল নতুনভাবে শুরু করো।
+            আজ বিশ্রাম নাও, আগামীকাল নতুনভাবে শুরু করো।
           </p>
           <button type="button" onClick={resetSession} className="btn-secondary mt-4">
             <RotateCcw size={14} />
-            <span>রিসেট করো</span>
+            <span>রিসেট</span>
           </button>
         </div>
       ) : (
@@ -558,21 +498,25 @@ export default function RiskPlanPage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <div className="text-[12px] font-semibold uppercase tracking-wide text-[var(--accent)]">
-                Next Suggested Trade #{state.trades.length + 1}
+                Auto Suggested Trade #{state.trades.length + 1}
               </div>
-              <div className="mt-1 flex items-baseline gap-3">
-                <span className="text-[36px] font-bold tabular text-[var(--label)]">
-                  ${suggestion.stake.toFixed(2)}
+              <div className="mt-1 flex flex-wrap items-baseline gap-3">
+                <span className="text-[38px] font-bold leading-none tabular text-[var(--label)]">
+                  ${autoPlan.nextStake.toFixed(2)}
                 </span>
-                <span className="text-[14px] text-[var(--positive)] tabular">
-                  Win: +${suggestion.winProfit.toFixed(2)}
+                <span className="text-[14px] font-semibold text-[var(--positive)] tabular">
+                  Win +${autoPlan.winProfit.toFixed(2)}
                 </span>
-                <span className="text-[14px] text-[var(--negative)] tabular">
-                  Loss: -${suggestion.stake.toFixed(2)}
+                <span className="text-[14px] font-semibold text-[var(--negative)] tabular">
+                  Loss -${autoPlan.nextStake.toFixed(2)}
                 </span>
               </div>
-              <p className="mt-1.5 text-[14px] text-[var(--label-2)]">
-                {locale === "bn" ? suggestion.reasonBn : suggestion.reasonEn}
+              <p className="mt-2 text-[13.5px] text-[var(--label-2)]">
+                {lastTrade
+                  ? lastTrade.outcome === "win"
+                    ? `আগের ট্রেডে +$${lastTrade.pnl.toFixed(2)} লাভ হয়েছে! নতুন ব্যালেন্স $${currentBalance.toFixed(2)} অনুযায়ী পুরো ভবিষ্যৎ প্ল্যান রিক্যালকুলেট করা হয়েছে।`
+                    : `আগের ট্রেডে -$${Math.abs(lastTrade.pnl).toFixed(2)} লস হয়েছে। ব্যালেন্স বাঁচাতে পরের ট্রেড $${autoPlan.nextStake.toFixed(2)} করা হলো।`
+                  : `শুরুর Balance $${state.startBalance} → Target $${state.targetBalance} এর জন্য Auto Stop-Loss $${autoPlan.stopLossAmount.toFixed(2)} এবং ১ম ট্রেড $${autoPlan.nextStake.toFixed(2)}।`}
               </p>
             </div>
 
@@ -583,7 +527,7 @@ export default function RiskPlanPage() {
                 className="no-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[var(--positive)] px-5 text-[14px] font-bold text-[#041b0b] transition active:scale-95"
               >
                 <TrendingUp size={16} />
-                <span>Win (+${suggestion.winProfit.toFixed(2)})</span>
+                <span>Win (+${autoPlan.winProfit.toFixed(2)})</span>
               </button>
 
               <button
@@ -592,7 +536,7 @@ export default function RiskPlanPage() {
                 className="no-focus-ring inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-[var(--negative)] px-5 text-[14px] font-bold text-white transition active:scale-95"
               >
                 <TrendingDown size={16} />
-                <span>Loss (-${suggestion.stake.toFixed(2)})</span>
+                <span>Loss (-${autoPlan.nextStake.toFixed(2)})</span>
               </button>
             </div>
           </div>
@@ -601,29 +545,124 @@ export default function RiskPlanPage() {
             <div className="mt-4 flex gap-2 border-t border-[var(--separator)] pt-4">
               <button type="button" onClick={undoLast} className="btn-secondary">
                 <Undo2 size={14} />
-                <span>Undo last</span>
+                <span>Undo</span>
               </button>
               <button type="button" onClick={resetSession} className="btn-secondary">
                 <RotateCcw size={14} />
-                <span>Reset today</span>
+                <span>Reset</span>
               </button>
             </div>
           )}
         </section>
       )}
 
-      {/* Today's Trade Log */}
+      {/* Auto Computed Future Forecast Strip */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grouped p-4">
+          <div className="text-[12px] text-[var(--label-2)]">বর্তমান ব্যালেন্স</div>
+          <div className="mt-1 text-[24px] font-bold tabular">
+            ${currentBalance.toFixed(2)}
+          </div>
+          <div
+            className={`mt-0.5 text-[12px] font-semibold tabular ${
+              netPnl >= 0 ? "text-[var(--positive)]" : "text-[var(--negative)]"
+            }`}
+          >
+            {netPnl >= 0 ? `+$${netPnl.toFixed(2)}` : `-$${Math.abs(netPnl).toFixed(2)}`} ({progressPct}%)
+          </div>
+        </div>
+
+        <div className="grouped p-4">
+          <div className="text-[12px] text-[var(--label-2)]">Auto Stop-Loss</div>
+          <div className="mt-1 text-[24px] font-bold tabular text-[var(--negative)]">
+            ${autoPlan.stopFloor.toFixed(2)}
+          </div>
+          <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
+            সর্বোচ্চ ক্ষতি -${autoPlan.stopLossAmount.toFixed(2)} ({autoPlan.lossesUntilStop} loss)
+          </div>
+        </div>
+
+        <div className="grouped p-4">
+          <div className="text-[12px] text-[var(--label-2)]">
+            টার্গেট হিট করতে ({state.winRatePct}% WR)
+          </div>
+          <div className="mt-1 text-[24px] font-bold tabular text-[var(--accent)]">
+            {autoPlan.estTotalTrades !== null ? `~${autoPlan.estTotalTrades} ট্রেড` : "অসম্ভব"}
+          </div>
+          <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
+            {autoPlan.estWins !== null
+              ? `${autoPlan.estWins} Win / ${autoPlan.estLosses} Loss`
+              : `BE WR: ${autoPlan.breakevenWr}%`}
+          </div>
+        </div>
+
+        <div className="grouped p-4">
+          <div className="text-[12px] text-[var(--label-2)]">টানা জিতলে (Fastest)</div>
+          <div className="mt-1 text-[24px] font-bold tabular text-[var(--positive)]">
+            {autoPlan.straightWinsNeeded} Win
+          </div>
+          <div className="mt-0.5 text-[12px] text-[var(--label-3)] tabular">
+            বাকি ${autoPlan.remainingToGoal.toFixed(2)}
+          </div>
+        </div>
+      </div>
+
+      {aggressiveTarget && (
+        <div className="flex items-start gap-2.5 rounded-2xl bg-[var(--caution-soft)] px-4 py-3 text-[13px] text-[var(--caution)]">
+          <AlertTriangle size={17} className="mt-0.5 shrink-0" />
+          <span>
+            একদিনে {Math.round(((state.targetBalance - state.startBalance) / state.startBalance) * 100)}% টার্গেট অনেক বড়। একাধিক সেশনে ভাগ করে নিলে ঝুঁকি অনেক কম থাকবে।
+          </span>
+        </div>
+      )}
+
+      {/* Auto Future Projection Roadmap Table */}
+      {!targetHit && autoPlan.projectedSteps.length > 0 && (
+        <div className="grouped overflow-x-auto">
+          <div className="flex items-center justify-between border-b border-[var(--separator)] px-4 py-3">
+            <span className="flex items-center gap-2 text-[14px] font-semibold">
+              <Target size={16} className="text-[var(--accent)]" />
+              ভবিষ্যৎ ট্রেড প্ল্যান (প্রতি Win-এ অটো প্রজেকশন)
+            </span>
+            <span className="text-[11px] text-[var(--label-3)]">
+              পরবর্তী {autoPlan.projectedSteps.length} ধাপ
+            </span>
+          </div>
+          <table className="w-full min-w-[420px] text-left text-[13px] tabular">
+            <thead>
+              <tr className="text-[var(--label-3)]">
+                <th className="px-4 py-2.5 font-medium">ট্রেড</th>
+                <th className="px-4 py-2.5 font-medium">সাজেস্টেড Stake</th>
+                <th className="px-4 py-2.5 font-medium">Win-এ লাভ</th>
+                <th className="px-4 py-2.5 font-medium">প্রজেক্টেড ব্যালেন্স</th>
+              </tr>
+            </thead>
+            <tbody>
+              {autoPlan.projectedSteps.map((step) => (
+                <tr key={step.tradeNum} className="border-t border-[var(--separator)]">
+                  <td className="px-4 py-2.5 font-medium">Trade #{step.tradeNum}</td>
+                  <td className="px-4 py-2.5">${step.stake.toFixed(2)}</td>
+                  <td className="px-4 py-2.5 text-[var(--positive)]">+${step.winProfit.toFixed(2)}</td>
+                  <td className="px-4 py-2.5 font-bold">${step.projectedBalance.toFixed(2)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Today's Actual Trade Log */}
       {state.trades.length > 0 && (
         <div className="grouped overflow-x-auto">
           <div className="border-b border-[var(--separator)] px-4 py-3 text-[14px] font-semibold">
-            আজকের ট্রেড তালিকা ({today.label})
+            আজকের সম্পন্ন ট্রেড ({today.label})
           </div>
           <table className="w-full min-w-[420px] text-left text-[13px] tabular">
             <thead>
               <tr className="text-[var(--label-3)]">
                 <th className="px-4 py-2.5 font-medium">#</th>
                 <th className="px-4 py-2.5 font-medium">সময়</th>
-                <th className="px-4 py-2.5 font-medium">Stake / Risk</th>
+                <th className="px-4 py-2.5 font-medium">Stake</th>
                 <th className="px-4 py-2.5 font-medium">ফলাফল</th>
                 <th className="px-4 py-2.5 font-medium">নতুন ব্যালেন্স</th>
               </tr>
@@ -631,11 +670,11 @@ export default function RiskPlanPage() {
             <tbody>
               {[...state.trades].reverse().map((tr) => (
                 <tr key={tr.num} className="border-t border-[var(--separator)]">
-                  <td className="px-4 py-3 font-medium">Trade #{tr.num}</td>
-                  <td className="px-4 py-3 text-[var(--label-2)]">{tr.time}</td>
-                  <td className="px-4 py-3">${tr.stake.toFixed(2)}</td>
+                  <td className="px-4 py-2.5 font-medium">Trade #{tr.num}</td>
+                  <td className="px-4 py-2.5 text-[var(--label-2)]">{tr.time}</td>
+                  <td className="px-4 py-2.5">${tr.stake.toFixed(2)}</td>
                   <td
-                    className={`px-4 py-3 font-bold ${
+                    className={`px-4 py-2.5 font-bold ${
                       tr.outcome === "win" ? "text-[var(--positive)]" : "text-[var(--negative)]"
                     }`}
                   >
@@ -643,7 +682,7 @@ export default function RiskPlanPage() {
                       ? `WIN (+$${tr.pnl.toFixed(2)})`
                       : `LOSS (-$${Math.abs(tr.pnl).toFixed(2)})`}
                   </td>
-                  <td className="px-4 py-3 font-bold">${tr.balanceAfter.toFixed(2)}</td>
+                  <td className="px-4 py-2.5 font-bold">${tr.balanceAfter.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
@@ -654,7 +693,7 @@ export default function RiskPlanPage() {
       <div className="grouped flex items-start gap-3 p-4 text-[12px] text-[var(--label-3)]">
         <ShieldCheck size={17} className="mt-0.5 shrink-0 text-[var(--positive)]" />
         <p>
-          নিরাপদ নিয়ম: Auto Suggest তোমার ব্যালেন্স ও Loss Limit হিসাব করে নিরাপদ ১ম ট্রেড ঠিক করে দেয়। কখনো হারলে ডাবল (Martingale) করবে না।
+          সতর্কতা: এটি গাণিতিক মানি ম্যানেজমেন্ট প্রজেকশন — নিশ্চিত লাভের প্রতিশ্রুতি নয়। হারলে কখনো ডাবল (Martingale) করবে না।
         </p>
       </div>
     </div>
