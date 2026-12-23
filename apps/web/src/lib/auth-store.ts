@@ -18,8 +18,17 @@ export interface AuthSession {
   provider?: "local" | "google";
 }
 
+export interface RecentAccount {
+  userId: string;
+  name: string;
+  email: string;
+  provider: "local" | "google";
+  lastUsedAt: string;
+}
+
 const USERS_KEY = "bh-users-v1";
 const SESSION_KEY = "bh-session-v1";
+const RECENT_ACCOUNTS_KEY = "bh-recent-accounts-v1";
 
 const DEFAULT_ADMIN: AppUser = {
   id: "admin-1",
@@ -86,6 +95,55 @@ export function loadSession(): AuthSession | null {
   }
 }
 
+export function loadRecentAccounts(): RecentAccount[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(RECENT_ACCOUNTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as RecentAccount[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function rememberAccount(session: AuthSession): void {
+  if (typeof window === "undefined" || !session.email) return;
+  try {
+    const cleanEmail = session.email.trim().toLowerCase();
+    const existing = loadRecentAccounts().filter(
+      (a) => a.email.toLowerCase() !== cleanEmail,
+    );
+    const next: RecentAccount[] = [
+      {
+        userId: session.userId,
+        name: session.name || cleanEmail.split("@")[0] || "Trader",
+        email: session.email,
+        provider: session.provider ?? "local",
+        lastUsedAt: new Date().toISOString(),
+      },
+      ...existing,
+    ].slice(0, 3);
+    localStorage.setItem(RECENT_ACCOUNTS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function removeRecentAccount(email: string): RecentAccount[] {
+  if (typeof window === "undefined") return [];
+  const cleanEmail = email.trim().toLowerCase();
+  const next = loadRecentAccounts().filter(
+    (a) => a.email.toLowerCase() !== cleanEmail,
+  );
+  try {
+    localStorage.setItem(RECENT_ACCOUNTS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+  return next;
+}
+
 export function saveSession(session: AuthSession | null): void {
   if (typeof window === "undefined") return;
   if (!session) {
@@ -93,6 +151,7 @@ export function saveSession(session: AuthSession | null): void {
     return;
   }
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  rememberAccount(session);
 }
 
 export function loginLocal(
