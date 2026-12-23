@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { getDictionary } from "@bounty/shared";
 import {
-  DEFAULT_START_DATE,
-  DEFAULT_TIMEZONE,
-  getDictionary,
-} from "@bounty/shared";
+  DEFAULT_LOSS_PLAN,
+  loadProfileSettings,
+  saveProfileSettings,
+} from "@/lib/local-store";
 import { useAppLocale } from "@/components/providers";
 
 export default function SettingsPage() {
@@ -13,27 +14,50 @@ export default function SettingsPage() {
   const t = getDictionary(locale);
 
   const [displayName, setDisplayName] = useState("Ridoy");
-  const [startDate, setStartDate] = useState(DEFAULT_START_DATE);
-  const [timezone, setTimezone] = useState(DEFAULT_TIMEZONE);
+  const [startDate, setStartDate] = useState("2026-12-20");
+  const [timezone, setTimezone] = useState("Asia/Dhaka");
   const [balanceDemo, setBalanceDemo] = useState("1000");
   const [riskPct, setRiskPct] = useState("1");
   const [dailyLossLimit, setDailyLossLimit] = useState("2");
   const [weeklyLossLimit, setWeeklyLossLimit] = useState("5");
   const [cooldownMinutes, setCooldownMinutes] = useState("60");
-  const [accent, setAccent] = useState("#0a84ff");
+  const [consecutiveLossPlan, setConsecutiveLossPlan] = useState(DEFAULT_LOSS_PLAN);
+  const [accent, setAccent] = useState("#2997ff");
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   const ACCENTS = [
-    { name: "Apple Blue", color: "#0a84ff" },
-    { name: "Bull Emerald", color: "#10b981" },
-    { name: "Trading Amber", color: "#ff6b2c" },
-    { name: "Apple Indigo", color: "#5e5ce6" },
+    { name: "Apple Blue", color: "#2997ff" },
+    { name: "Titanium", color: "#a1a1aa" },
+    { name: "Indigo", color: "#5e5ce6" },
+    { name: "Amber", color: "#ff9f0a" },
+    { name: "Emerald", color: "#30d158" },
   ];
+
+  // Fix: load persisted settings & accent on mount so refresh never wipes values
+  useEffect(() => {
+    const s = loadProfileSettings();
+    setDisplayName(s.displayName);
+    setStartDate(s.startDate);
+    setTimezone(s.timezone);
+    setBalanceDemo(String(s.balanceDemo));
+    setRiskPct(String(s.riskPct));
+    setDailyLossLimit(String(s.dailyLossLimit));
+    setWeeklyLossLimit(String(s.weeklyLossLimit));
+    setCooldownMinutes(String(s.cooldownMinutes));
+    setConsecutiveLossPlan(s.consecutiveLossPlan || DEFAULT_LOSS_PLAN);
+
+    try {
+      const savedAccent = localStorage.getItem("bh-accent");
+      if (savedAccent) setAccent(savedAccent);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   function pickAccent(color: string) {
     setAccent(color);
     document.documentElement.style.setProperty("--accent", color);
-    document.documentElement.style.setProperty("--accent-soft", `${color}2e`);
+    document.documentElement.style.setProperty("--accent-soft", `${color}2b`);
     try {
       localStorage.setItem("bh-accent", color);
     } catch {
@@ -44,19 +68,17 @@ export default function SettingsPage() {
   function handleSave(e: FormEvent) {
     e.preventDefault();
     try {
-      localStorage.setItem(
-        "bh-profile-draft",
-        JSON.stringify({
-          displayName,
-          startDate,
-          timezone,
-          balanceDemo: Number(balanceDemo),
-          riskPct: Number(riskPct),
-          dailyLossLimit: Number(dailyLossLimit),
-          weeklyLossLimit: Number(weeklyLossLimit),
-          cooldownMinutes: Number(cooldownMinutes),
-        }),
-      );
+      saveProfileSettings({
+        displayName: displayName.trim() || "Trader",
+        startDate,
+        timezone: timezone.trim() || "Asia/Dhaka",
+        balanceDemo: Math.max(1, Number(balanceDemo) || 1000),
+        riskPct: Math.min(5, Math.max(0.1, Number(riskPct) || 1)),
+        dailyLossLimit: Math.max(0.5, Number(dailyLossLimit) || 2),
+        weeklyLossLimit: Math.max(1, Number(weeklyLossLimit) || 5),
+        cooldownMinutes: Math.max(5, Number(cooldownMinutes) || 60),
+        consecutiveLossPlan,
+      });
       setSavedMsg(t.settings.savedToast);
       setTimeout(() => setSavedMsg(null), 3000);
     } catch {
@@ -85,7 +107,7 @@ export default function SettingsPage() {
               key={item.color}
               type="button"
               onClick={() => pickAccent(item.color)}
-              className="no-focus-ring flex items-center gap-2 rounded-[10px] bg-[var(--surface-2)] px-3 py-2 text-[13px] font-medium transition"
+              className="no-focus-ring flex items-center gap-2 rounded-full bg-[var(--surface-2)] px-3.5 py-2 text-[13px] font-medium transition hover:bg-white/[0.1]"
               style={
                 accent === item.color
                   ? { boxShadow: `0 0 0 2px ${item.color}` }
@@ -93,7 +115,7 @@ export default function SettingsPage() {
               }
             >
               <span
-                className="h-3.5 w-3.5 rounded-full"
+                className="h-3 w-3 rounded-full"
                 style={{ background: item.color }}
               />
               <span>{item.name}</span>
@@ -206,16 +228,31 @@ export default function SettingsPage() {
               <input
                 type="number"
                 step="5"
+                min="5"
                 value={cooldownMinutes}
                 onChange={(e) => setCooldownMinutes(e.target.value)}
                 className="input-field tabular"
               />
             </div>
           </div>
+
+          <div>
+            <label className="mb-1.5 block text-[13px] text-[var(--label-2)]">
+              {locale === "bn"
+                ? "টানা ৩ হারের পর তোমার পরিকল্পনা"
+                : "3-consecutive-loss recovery plan"}
+            </label>
+            <textarea
+              rows={3}
+              value={consecutiveLossPlan}
+              onChange={(e) => setConsecutiveLossPlan(e.target.value)}
+              className="textarea-field text-[14px]"
+            />
+          </div>
         </div>
 
         {savedMsg && (
-          <div className="rounded-xl bg-[var(--positive-soft)] px-4 py-3 text-[14px] text-[var(--positive)]">
+          <div className="rounded-2xl bg-[var(--positive-soft)] px-4 py-3 text-[14px] text-[var(--positive)]">
             {savedMsg}
           </div>
         )}

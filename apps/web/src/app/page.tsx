@@ -11,6 +11,7 @@ import {
   Map,
   ShieldCheck,
   Target,
+  TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -27,13 +28,16 @@ import {
 } from "@/lib/local-store";
 import { DisciplinePanel } from "@/components/discipline-panel";
 import { SessionClock } from "@/components/session-clock";
-import { useAppLocale } from "@/components/providers";
+import { useAppLocale, useAuth } from "@/components/providers";
 
 const weeks = roadmapData.weeks as RoadmapWeek[];
 const days = roadmapData.days as RoadmapDay[];
 
 export default function TodayPage() {
   const { locale } = useAppLocale();
+  const { session } = useAuth();
+  const canAccessRoadmap =
+    session?.role === "admin" || Boolean(session?.roadmapAllowed);
   const [tracker, setTracker] = useState<TrackerState>(() => loadTrackerState());
   const [tradeCount, setTradeCount] = useState(0);
   const [ruleScore, setRuleScore] = useState<number | null>(null);
@@ -187,80 +191,72 @@ export default function TodayPage() {
         </div>
       </div>
 
-      {/* Stat strip with trading semantic color coding */}
+      {/* Stat strip — Liquid Glass cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="grouped border-t-2 border-t-[var(--info)] p-4">
+        <div className="grouped p-4">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-[var(--label-2)]">
               {locale === "bn" ? "সম্পন্ন দিন" : "Days Done"}
             </span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--info-soft)] text-[var(--info)]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
               <Target size={14} />
             </span>
           </div>
-          <div className="mt-1.5 text-[24px] font-bold tabular text-[var(--label)]">
+          <div className="mt-2 text-[25px] font-bold tracking-tight tabular text-[var(--label)]">
             {completedDaysCount}
             <span className="text-[13px] font-normal text-[var(--label-3)]">/140</span>
           </div>
         </div>
 
-        <div className="grouped border-t-2 border-t-[var(--positive)] p-4">
+        <div className="grouped p-4">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-[var(--label-2)]">
               {locale === "bn" ? "চলতি সপ্তাহ" : "Week Progress"}
             </span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--positive-soft)] text-[var(--positive)]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--positive-soft)] text-[var(--positive)]">
               <Flame size={14} />
             </span>
           </div>
-          <div className="mt-1.5 text-[24px] font-bold tabular text-[var(--positive)]">
+          <div className="mt-2 text-[25px] font-bold tracking-tight tabular text-[var(--label)]">
             {weekDoneCount}
             <span className="text-[13px] font-normal text-[var(--label-3)]">/7</span>
           </div>
         </div>
 
-        <div className="grouped border-t-2 border-t-[var(--caution)] p-4">
+        <div className="grouped p-4">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-[var(--label-2)]">
               {locale === "bn" ? "জার্নাল ট্রেড" : "Journal Trades"}
             </span>
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--caution-soft)] text-[var(--caution)]">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--caution-soft)] text-[var(--caution)]">
               <BookOpen size={14} />
             </span>
           </div>
-          <div className="mt-1.5 text-[24px] font-bold tabular text-[var(--label)]">{tradeCount}</div>
+          <div className="mt-2 text-[25px] font-bold tracking-tight tabular text-[var(--label)]">{tradeCount}</div>
         </div>
 
-        <div
-          className="grouped border-t-2 p-4"
-          style={{
-            borderTopColor:
-              ruleScore !== null && ruleScore >= 90
-                ? "var(--positive)"
-                : "var(--accent)",
-          }}
-        >
+        <div className="grouped p-4">
           <div className="flex items-center justify-between">
             <span className="text-[12px] font-medium text-[var(--label-2)]">
               {locale === "bn" ? "নিয়ম মানা" : "Rules Followed"}
             </span>
             <span
-              className="flex h-7 w-7 items-center justify-center rounded-lg"
+              className="flex h-7 w-7 items-center justify-center rounded-full"
               style={{
                 background:
                   ruleScore !== null && ruleScore >= 90
                     ? "var(--positive-soft)"
-                    : "var(--accent-soft)",
+                    : "var(--info-soft)",
                 color:
                   ruleScore !== null && ruleScore >= 90
                     ? "var(--positive)"
-                    : "var(--accent)",
+                    : "var(--info)",
               }}
             >
               <ShieldCheck size={14} />
             </span>
           </div>
-          <div className="mt-1.5 text-[24px] font-bold tabular text-[var(--label)]">
+          <div className="mt-2 text-[25px] font-bold tracking-tight tabular text-[var(--label)]">
             {ruleScore !== null ? `${ruleScore}%` : "—"}
           </div>
         </div>
@@ -398,27 +394,46 @@ export default function TodayPage() {
       <SessionClock />
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Link href="/roadmap" className="grouped flex items-center justify-between p-4 transition hover:border-[var(--accent)]/40 hover:bg-[var(--surface-2)]/50">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
-              <Map size={19} />
-            </span>
-            <div>
-              <div className="text-[15px] font-semibold">
-                {locale === "bn" ? "২০ সপ্তাহের ম্যাপ" : "20-Week Roadmap"}
-              </div>
-              <div className="text-[13px] text-[var(--label-2)]">
-                {locale === "bn" ? "Checkpoint ও week lock অবস্থা" : "Checkpoints & week locks"}
+        {canAccessRoadmap ? (
+          <Link href="/roadmap" className="grouped flex items-center justify-between p-4 transition hover:bg-white/[0.06]">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+                <Map size={18} />
+              </span>
+              <div>
+                <div className="text-[15px] font-semibold">
+                  {locale === "bn" ? "২০ সপ্তাহের ম্যাপ" : "20-Week Roadmap"}
+                </div>
+                <div className="text-[13px] text-[var(--label-2)]">
+                  {locale === "bn" ? "Checkpoint ও week lock অবস্থা" : "Checkpoints & week locks"}
+                </div>
               </div>
             </div>
-          </div>
-          <ArrowRight size={16} className="text-[var(--label-3)]" />
-        </Link>
+            <ArrowRight size={16} className="text-[var(--label-3)]" />
+          </Link>
+        ) : (
+          <Link href="/risk" className="grouped flex items-center justify-between p-4 transition hover:bg-white/[0.06]">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+                <TrendingUp size={18} />
+              </span>
+              <div>
+                <div className="text-[15px] font-semibold">
+                  {locale === "bn" ? "অটো মানি ম্যানেজমেন্ট" : "Money Management"}
+                </div>
+                <div className="text-[13px] text-[var(--label-2)]">
+                  {locale === "bn" ? "Quality ট্রেড ও দৈনিক টার্গেট প্ল্যান" : "Quality trades & daily plan"}
+                </div>
+              </div>
+            </div>
+            <ArrowRight size={16} className="text-[var(--label-3)]" />
+          </Link>
+        )}
 
-        <Link href="/tools" className="grouped flex items-center justify-between p-4 transition hover:border-[var(--info)]/40 hover:bg-[var(--surface-2)]/50">
+        <Link href="/tools" className="grouped flex items-center justify-between p-4 transition hover:bg-white/[0.06]">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--info-soft)] text-[var(--info)]">
-              <Target size={19} />
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--info-soft)] text-[var(--info)]">
+              <Target size={18} />
             </span>
             <div>
               <div className="text-[15px] font-semibold">

@@ -52,6 +52,11 @@ export function DisciplinePanel() {
     setWeeklyLocked(limit.weeklyLocked);
 
     let proto = loadLossProtocol();
+    // Clear expired cooldown so future 3-loss streaks can trigger properly
+    if (proto.cooldownUntil && new Date(proto.cooldownUntil).getTime() <= Date.now()) {
+      proto = { cooldownUntil: null, reflection: proto.reflection, triggeredAt: null };
+      saveLossProtocol(proto);
+    }
     if (!proto.cooldownUntil && hasThreeConsecutiveLosses(trades)) {
       const until = new Date(Date.now() + settings.cooldownMinutes * 60_000).toISOString();
       proto = {
@@ -72,7 +77,14 @@ export function DisciplinePanel() {
     }
     const tick = () => {
       const diff = new Date(protocol.cooldownUntil ?? "").getTime() - Date.now();
-      setRemainingMin(Math.max(0, Math.ceil(diff / 60_000)));
+      if (diff <= 0) {
+        setRemainingMin(0);
+        const cleared = { ...protocol, cooldownUntil: null, triggeredAt: null };
+        saveLossProtocol(cleared);
+        setProtocol(cleared);
+      } else {
+        setRemainingMin(Math.ceil(diff / 60_000));
+      }
     };
     tick();
     const id = setInterval(tick, 30_000);

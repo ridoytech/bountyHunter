@@ -184,13 +184,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           <img
             src="/logo.jpg"
             alt="Bounty Hunter"
-            className="h-9 w-9 rounded-[10px] object-cover ring-1 ring-[var(--accent)]/40"
+            className="h-9 w-9 rounded-[11px] object-cover ring-1 ring-white/15"
           />
           <div>
             <div className="text-[16px] font-semibold tracking-tight text-[var(--label)]">
               {t.brand}
             </div>
-            <div className="text-[11px] font-medium text-[var(--accent)]">{t.brandSub}</div>
+            <div className="text-[11px] font-medium text-[var(--label-3)]">{t.brandSub}</div>
           </div>
         </Link>
 
@@ -229,10 +229,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <Link
                         key={href}
                         href={href}
-                        className={`flex h-9 shrink-0 items-center gap-2.5 rounded-lg border-l-2 px-2.5 text-[13px] font-medium transition ${
+                        className={`flex h-9 shrink-0 items-center gap-2.5 rounded-full px-3 text-[13px] font-medium transition ${
                           active
-                            ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
-                            : "border-transparent text-[var(--label-2)] hover:bg-white/[0.04] hover:text-[var(--label)]"
+                            ? "border border-white/15 bg-white/[0.12] text-[var(--label)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
+                            : "border border-transparent text-[var(--label-2)] hover:bg-white/[0.06] hover:text-[var(--label)]"
                         }`}
                       >
                         <Icon size={16} strokeWidth={active ? 2.1 : 1.75} />
@@ -290,7 +290,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* Desktop FIXED top bar */}
         <header className="glass hidden h-14 items-center justify-between border-b px-8 md:fixed md:top-0 md:right-0 md:left-64 md:z-30 md:flex">
           <div className="flex items-center gap-3">
-            <span className="h-2 w-2 rounded-full bg-[var(--positive)] ring-4 ring-[var(--positive-soft)]" />
+            <span className="h-2 w-2 rounded-full bg-[var(--accent)] ring-4 ring-[var(--accent-soft)]" />
             <span className="text-[14px] font-semibold text-[var(--label)]">
               {getPageTitle(pathname)}
             </span>

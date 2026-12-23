@@ -23,26 +23,34 @@ const SESSIONS: SessionDef[] = [
   { id: "silver-bullet", name: "Silver Bullet", tz: "America/New_York", openHour: 10, closeHour: 11, kind: "killzone" },
 ];
 
-function getLocalHourMinutes(date: Date, timeZone: string): { h: number; m: number } {
+function getLocalDayHourMinutes(
+  date: Date,
+  timeZone: string,
+): { day: string; h: number; m: number } {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone,
+    weekday: "short",
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
   }).formatToParts(date);
+  const day = parts.find((p) => p.type === "weekday")?.value ?? "";
   const h = Number(parts.find((p) => p.type === "hour")?.value ?? 0) % 24;
   const m = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
-  return { h, m };
+  return { day, h, m };
 }
 
 function getSessionStatus(def: SessionDef, now: Date) {
-  const { h, m } = getLocalHourMinutes(now, def.tz);
+  const { day, h, m } = getLocalDayHourMinutes(now, def.tz);
+  const isWeekend = day === "Sat" || day === "Sun";
   const curMin = h * 60 + m;
   const openMin = def.openHour * 60;
   const closeMin = def.closeHour * 60;
-  const isOpen = curMin >= openMin && curMin < closeMin;
+  const isOpen = !isWeekend && curMin >= openMin && curMin < closeMin;
   let minsUntilChange: number;
-  if (isOpen) {
+  if (isWeekend) {
+    minsUntilChange = 0;
+  } else if (isOpen) {
     minsUntilChange = closeMin - curMin;
   } else if (curMin < openMin) {
     minsUntilChange = openMin - curMin;
@@ -53,7 +61,8 @@ function getSessionStatus(def: SessionDef, now: Date) {
   const rem = minsUntilChange % 60;
   return {
     isOpen,
-    countdown: `${hrs}h ${rem}m`,
+    isWeekend,
+    countdown: isWeekend ? "Weekend" : `${hrs}h ${rem}m`,
     localTime: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`,
   };
 }
@@ -130,13 +139,17 @@ export function SessionClock() {
                     )}
                   </div>
                   <div className="text-[11px] text-[var(--label-3)] tabular">
-                    {st.isOpen
+                    {st.isWeekend
                       ? locale === "bn"
-                        ? `চলছে · শেষ ${st.countdown}`
-                        : `Live · ends in ${st.countdown}`
-                      : locale === "bn"
-                        ? `শুরু ${st.countdown} পর`
-                        : `Opens in ${st.countdown}`}
+                        ? "মার্কেট বন্ধ (সাপ্তাহিক ছুটি)"
+                        : "Market closed (Weekend)"
+                      : st.isOpen
+                        ? locale === "bn"
+                          ? `চলছে · শেষ ${st.countdown}`
+                          : `Live · ends in ${st.countdown}`
+                        : locale === "bn"
+                          ? `শুরু ${st.countdown} পর`
+                          : `Opens in ${st.countdown}`}
                   </div>
                 </div>
               </div>
