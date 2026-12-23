@@ -229,7 +229,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       <Link
                         key={href}
                         href={href}
-                        className={`flex h-9 shrink-0 items-center gap-2.5 rounded-full px-3 text-[13px] font-medium transition ${
+                        className={`flex h-9 shrink-0 items-center gap-2.5 rounded-xl px-3 text-[13px] font-medium transition ${
                           active
                             ? "border border-white/15 bg-white/[0.12] text-[var(--label)] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
                             : "border border-transparent text-[var(--label-2)] hover:bg-white/[0.06] hover:text-[var(--label)]"

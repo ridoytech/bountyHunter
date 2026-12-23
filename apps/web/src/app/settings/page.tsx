@@ -107,7 +107,7 @@ export default function SettingsPage() {
               key={item.color}
               type="button"
               onClick={() => pickAccent(item.color)}
-              className="no-focus-ring flex items-center gap-2 rounded-full bg-[var(--surface-2)] px-3.5 py-2 text-[13px] font-medium transition hover:bg-white/[0.1]"
+              className="no-focus-ring flex items-center gap-2 rounded-xl bg-[var(--surface-2)] px-3.5 py-2 text-[13px] font-medium transition hover:bg-white/[0.1]"
               style={
                 accent === item.color
                   ? { boxShadow: `0 0 0 2px ${item.color}` }
